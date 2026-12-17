@@ -1286,7 +1286,8 @@ body.mws-console-active {
   display: flex;
   justify-content: space-between;
   gap: var(--sp-4);
-  padding: 10px 18px 2px;
+  /* 与表格单元格 16px 左右内边距对齐（首列文字 / 操作列右缘） */
+  padding: 10px 16px 2px;
   font-size: var(--fs-console-table-note);
   color: var(--console-brand-sub);
 }

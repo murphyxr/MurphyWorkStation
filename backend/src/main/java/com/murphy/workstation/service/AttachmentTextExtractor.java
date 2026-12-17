@@ -10,6 +10,7 @@ import org.apache.poi.xwpf.extractor.XWPFWordExtractor;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -29,6 +30,11 @@ import java.util.Locale;
  *
  * <p>支持 PDF / DOC / DOCX / TXT / MD，全部在内存中解析：不落盘、不落库、不写日志；
  * 文件名与原文只在本次请求内使用，合并后截断为 ≤4000 字的「补充材料节选」。</p>
+ *
+ * <p><b>PDF</b>：整份 PDF（包括有文本层的）先交给 Qwen PDF 理解模型解析（{@link QwenPdfExtractor}，
+ * 支持扫描件）；只有 Qwen 不可用 / 全部模型失败 / 提取为空时，才回退本地 PDFBox 文本层提取。
+ * 回退后仍为空（例如扫描件无文本层）则按 ATTACHMENT_INVALID 处理。
+ * 其他格式维持本地解析。</p>
  */
 @Service
 public class AttachmentTextExtractor {
@@ -41,6 +47,17 @@ public class AttachmentTextExtractor {
 
     private static final String TRUNCATE_MARK = "…（内容已截断）";
     private static final Charset GB18030 = Charset.forName("GB18030");
+
+    private final QwenPdfExtractor qwenPdfExtractor;
+    /** 单次请求内所有 PDF 走 Qwen 模型解析的总预算（毫秒） */
+    private final long pdfModelBudgetMillis;
+
+    public AttachmentTextExtractor(
+            QwenPdfExtractor qwenPdfExtractor,
+            @Value("${app.attachment.pdf.total-budget-seconds:120}") long pdfModelBudgetSeconds) {
+        this.qwenPdfExtractor = qwenPdfExtractor;
+        this.pdfModelBudgetMillis = Math.max(30L, pdfModelBudgetSeconds) * 1000L;
+    }
 
     /**
      * 解析本次请求上传的全部补充材料。
@@ -57,6 +74,8 @@ public class AttachmentTextExtractor {
             throw attachmentError("最多上传 3 个文件");
         }
         StringBuilder combined = new StringBuilder();
+        // PDF 模型解析总预算：从本次请求开始计时，所有 PDF 的模型尝试共享，超时后回退 PDFBox
+        long pdfModelDeadline = System.currentTimeMillis() + pdfModelBudgetMillis;
         for (MultipartFile file : files) {
             if (file == null) {
                 continue;
@@ -79,7 +98,7 @@ public class AttachmentTextExtractor {
             }
             String text;
             try {
-                text = extractText(extension, bytes);
+                text = extractText(extension, bytes, file.getOriginalFilename(), pdfModelDeadline);
             } catch (Exception e) {
                 // 不记录文件名与内容，只记录异常类型
                 log.warn("补充材料解析失败: type={}", e.getClass().getSimpleName());
@@ -117,17 +136,41 @@ public class AttachmentTextExtractor {
         return fileName.substring(dot + 1).trim().toLowerCase(Locale.ROOT);
     }
 
-    private static String extractText(String extension, byte[] bytes) throws IOException {
+    private String extractText(String extension, byte[] bytes, String fileName,
+                               long pdfModelDeadline) throws IOException {
         if ("txt".equals(extension) || "md".equals(extension)) {
             return decodeText(bytes);
         }
         if ("pdf".equals(extension)) {
-            return extractPdf(bytes);
+            return extractPdfWithModelFallback(bytes, fileName, pdfModelDeadline);
         }
         if ("docx".equals(extension)) {
             return extractDocx(bytes);
         }
         return extractDoc(bytes);
+    }
+
+    /**
+     * PDF：所有 PDF（含带文本层）都先整份交给 Qwen PDF 理解模型；仅当 Qwen 不可用 /
+     * 全部模型失败 / 提取结果为空时，才回退本地 PDFBox 文本层（扫描件无文本层时结果为空，
+     * 由上层转为 ATTACHMENT_INVALID）。
+     */
+    private String extractPdfWithModelFallback(byte[] bytes, String fileName, long pdfModelDeadline)
+            throws IOException {
+        String modelText = null;
+        try {
+            modelText = qwenPdfExtractor == null ? null
+                    : qwenPdfExtractor.extract(bytes, fileName, pdfModelDeadline);
+        } catch (Exception e) {
+            // Qwen 解析异常 → 回退本地文本提取；只记录异常类型，不记录文件名/内容/Key
+            log.warn("Qwen PDF 解析异常，回退本地文本提取: type={}", e.getClass().getSimpleName());
+        }
+        if (modelText != null && !modelText.trim().isEmpty()) {
+            return modelText;
+        }
+        // 回退：PDFBox 文本层；无文本层的扫描件会得到空字符串（上层抛 ATTACHMENT_INVALID）
+        log.debug("PDF 模型解析不可用或无结果，回退 PDFBox 文本层提取");
+        return extractPdf(bytes);
     }
 
     private static String extractPdf(byte[] bytes) throws IOException {

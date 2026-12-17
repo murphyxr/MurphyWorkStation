@@ -128,6 +128,7 @@
           </div>
         </section>
       </template>
+      <LifeFooter />
     </main>
   </div>
 </template>
@@ -140,6 +141,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import LifeNav from '../../components/life/LifeNav.vue'
+import LifeFooter from '../../components/life/LifeFooter.vue'
 import { useLifeTheme } from '../../composables/useLifeTheme'
 import { fetchLifeExploration, updateLifeTendency } from '../../api'
 import {

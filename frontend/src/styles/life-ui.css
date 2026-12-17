@@ -188,7 +188,10 @@
 
 /* ------------------------------ hero ------------------------------ */
 .life-app .hero { background: var(--hero-bg); color: var(--hero-fg); }
-.life-app .hero .container { padding-top: 40px; padding-bottom: 30px; }
+.life-app .hero .container {
+  padding-top: clamp(40px, 4.4vh, 60px);
+  padding-bottom: clamp(30px, 3.4vh, 52px);
+}
 .life-app .hero-eyebrow {
   margin: 0 0 10px;
   font-family: var(--font-display);
@@ -245,14 +248,14 @@
 /* ------------------------------ compose (input page) ------------------------------ */
 .life-app .compose {
   background: var(--surface);
-  padding: 26px 0 24px;
+  padding: clamp(26px, 3vh, 40px) 0 clamp(24px, 2.8vh, 40px);
   transition: background-color var(--motion-base) var(--ease-standard);
 }
 
 /*
- * 三个页面主内容区填满剩余视口（修复内容较短时底部白色断层）：
- * compose / results / detail 撑满 main；内部 .container 在多余高度里垂直居中，
- * 内容超高时 auto 外边距归零、由 .life-app 正常滚动，不裁切。
+ * 三个页面主内容区填满剩余视口，背景连续。
+ * v1.7.0：不再把短内容整体垂直居中（那样上下都会出现大片空白）；
+ * 主体内容紧接 hero 下方，宽屏下用更宽的容器和更从容的区块间距铺开。
  */
 .life-app .compose,
 .life-app .results,
@@ -265,7 +268,7 @@
 .life-app .results > .container,
 .life-app .detail > .container {
   width: 100%;
-  margin-block: auto;
+  margin-block: 0;
 }
 
 .life-app .compose-grid {
@@ -583,7 +586,7 @@
 /* ------------------------------ result: routes ------------------------------ */
 .life-app .results {
   background: var(--surface);
-  padding: 26px 0 24px;
+  padding: clamp(26px, 3vh, 40px) 0 clamp(24px, 2.8vh, 40px);
   transition: background-color var(--motion-base) var(--ease-standard);
 }
 .life-app .results-head {
@@ -597,12 +600,13 @@
   display: grid;
   grid-template-columns: repeat(var(--route-cols, 3), minmax(0, 1fr));
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 .life-app .route {
   position: relative;
   display: flex;
   flex-direction: column;
+  height: 100%;
   text-align: left;
   background: var(--bg);
   color: var(--fg);
@@ -708,11 +712,12 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-top: 12px;
+  margin-top: auto;
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--accent);
-  padding: 2px 0;
+  /* 贴底对齐：上方至少 12px 间距（矮卡由 auto 吃掉多余高度，高卡仍有最小间距） */
+  padding: 12px 0 2px;
   transition: color var(--motion-fast) var(--ease-standard);
 }
 .life-app .route-detail svg { width: 13px; height: 13px; display: block; }
@@ -793,7 +798,7 @@
 /* ------------------------------ detail ------------------------------ */
 .life-app .detail {
   background: var(--surface);
-  padding: 28px 0 24px;
+  padding: clamp(26px, 3vh, 40px) 0 clamp(24px, 2.8vh, 40px);
   transition: background-color var(--motion-base) var(--ease-standard);
 }
 .life-app .detail-grid {
@@ -1003,6 +1008,136 @@
   .life-app *,
   .life-app *::before,
   .life-app *::after { transition-duration: 0.01ms !important; }
+}
+
+/* ------------------------------ footer（简短收束） ------------------------------ */
+.life-app .life-footer {
+  flex: 0 0 auto;
+  background: var(--surface);
+  border-top: 1px solid var(--border-soft);
+  transition: background-color var(--motion-base) var(--ease-standard),
+    border-color var(--motion-base) var(--ease-standard);
+}
+.life-app .life-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--meta);
+}
+
+/* ------------------------------ wide screens（FR-LIFE-060） ------------------------------ */
+@media (min-width: 1360px) {
+  .life-app { --container-max: 1160px; }
+  .life-app .compose-grid { grid-template-columns: minmax(0, 1fr) 312px; gap: 28px; }
+  .life-app .sheet { padding: 22px 26px 20px; }
+  .life-app .rail { gap: 16px; }
+  .life-app .rail-card { padding: 19px 22px 18px; }
+  .life-app .chip { padding: 8px 15px; }
+  .life-app .generate { padding: 15px 24px; }
+  .life-app .route-grid { gap: 20px; }
+  .life-app .route { padding: 24px 24px 22px; }
+  .life-app .reflection { margin-top: 26px; }
+  .life-app .detail-grid { gap: 20px; }
+  .life-app .panel { padding: 20px 24px 18px; }
+  .life-app .notes { gap: 20px; margin-top: 20px; }
+  .life-app .sources { margin-top: 20px; padding: 17px 24px 18px; }
+  .life-app .source-list { gap: 14px 24px; }
+}
+
+@media (min-width: 1680px) {
+  .life-app { --container-max: 1200px; }
+}
+
+/*
+ * 高视口（如 1440×1500）：随高度适度放大 hero / 区块间距 / 排版与表单尺度，
+ * 让内容自然延伸而非靠垂直居中制造上下留白；内容超高时仍由 .life-app 正常滚动。
+ */
+@media (min-width: 1360px) and (min-height: 1000px) {
+  /*
+   * 在 1000px 高度处等于基础尺度，之后随 (100vh - 1000px) 线性放大；
+   * 到 1500px 时自然高度约等于视口（各页均如此），页脚贴底且无大片空白。
+   */
+  .life-app .hero .container {
+    padding-top: calc(44px + (100vh - 1000px) * 0.2);
+    padding-bottom: calc(34px + (100vh - 1000px) * 0.144);
+  }
+  .life-app .hero h1 { font-size: calc(56px + (100vh - 1000px) * 0.018); }
+  .life-app .hero-lead,
+  .life-app .hero-question { font-size: 22px; }
+  .life-app .compose,
+  .life-app .results,
+  .life-app .detail {
+    padding-top: calc(30px + (100vh - 1000px) * 0.104);
+    padding-bottom: calc(28px + (100vh - 1000px) * 0.104);
+  }
+
+  .life-app .sheet {
+    padding-top: calc(22px + (100vh - 1000px) * 0.052);
+    padding-bottom: calc(20px + (100vh - 1000px) * 0.04);
+    padding-left: calc(26px + (100vh - 1000px) * 0.012);
+    padding-right: calc(26px + (100vh - 1000px) * 0.012);
+  }
+  .life-app .field { margin-bottom: calc(14px + (100vh - 1000px) * 0.044); }
+  .life-app input.input { height: calc(38px + (100vh - 1000px) * 0.036); font-size: 15px; }
+  .life-app textarea.input { height: calc(77px + (100vh - 1000px) * 0.182); font-size: 15px; }
+  .life-app .option-row .input { height: calc(36px + (100vh - 1000px) * 0.036); }
+  .life-app .add-option { margin-top: calc(9px + (100vh - 1000px) * 0.006); }
+  .life-app .chip {
+    padding-top: calc(7px + (100vh - 1000px) * 0.006);
+    padding-bottom: calc(7px + (100vh - 1000px) * 0.006);
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .life-app .rail { gap: calc(16px + (100vh - 1000px) * 0.012); }
+  .life-app .rail-card {
+    padding: calc(19px + (100vh - 1000px) * 0.014) calc(22px + (100vh - 1000px) * 0.008)
+      calc(18px + (100vh - 1000px) * 0.012);
+  }
+  .life-app .window-value { font-size: calc(40px + (100vh - 1000px) * 0.016); }
+  .life-app .generate { padding: calc(15px + (100vh - 1000px) * 0.006) 24px; font-size: 15px; }
+
+  .life-app .route {
+    padding: calc(24px + (100vh - 1000px) * 0.012) calc(24px + (100vh - 1000px) * 0.008)
+      calc(22px + (100vh - 1000px) * 0.012);
+  }
+  .life-app .route h3 { font-size: calc(26px + (100vh - 1000px) * 0.006); }
+  .life-app .route-tagline { margin-top: 8px; font-size: 16px; }
+  .life-app .milestones { margin-top: calc(14px + (100vh - 1000px) * 0.008); }
+  .life-app .milestones li { padding: calc(8px + (100vh - 1000px) * 0.006) 0; }
+  .life-app .ledger { margin-top: calc(14px + (100vh - 1000px) * 0.008); gap: calc(8px + (100vh - 1000px) * 0.004); }
+  .life-app .uncertainty {
+    margin-top: calc(11px + (100vh - 1000px) * 0.006);
+    padding-top: calc(9px + (100vh - 1000px) * 0.006);
+    font-size: 13px;
+  }
+  .life-app .route-detail { padding-top: calc(12px + (100vh - 1000px) * 0.008); font-size: 15px; }
+  .life-app .reflection { margin-top: calc(26px + (100vh - 1000px) * 0.008); font-size: 23px; }
+  .life-app .cta-row { margin-top: calc(16px + (100vh - 1000px) * 0.008); gap: 14px; }
+  .life-app .cta-row .btn-pill,
+  .life-app .cta-row .btn-quiet { padding: 14px 26px; font-size: 15px; }
+  .life-app .disclaimer { margin-top: calc(14px + (100vh - 1000px) * 0.004); font-size: 13px; }
+
+  .life-app .detail-grid { gap: 24px; }
+  .life-app .panel {
+    padding: calc(20px + (100vh - 1000px) * 0.016) 30px calc(18px + (100vh - 1000px) * 0.016);
+  }
+  .life-app .panel h2 { font-size: 23px; margin-bottom: 14px; }
+  .life-app .detail-timeline li { padding: calc(10px + (100vh - 1000px) * 0.008) 0; }
+  .life-app .detail-timeline p { font-size: 18px; }
+  .life-app .list li { font-size: 16px; }
+  .life-app .notes { gap: 24px; margin-top: 24px; }
+  .life-app .note { padding: 20px 24px 22px; }
+  .life-app .note p { font-size: 16px; }
+  .life-app .sources { margin-top: 24px; padding: 22px 28px 24px; }
+  .life-app .detail-actions { margin-top: 26px; gap: 14px; }
+  .life-app .detail-actions .btn-pill,
+  .life-app .detail-actions .btn-quiet { padding: 14px 26px; font-size: 15px; }
 }
 
 /* ------------------------------ responsive ------------------------------ */

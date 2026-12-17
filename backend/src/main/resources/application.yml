@@ -78,6 +78,17 @@ app:
   # 调 DeepSeek Search API，不需要额外的检索凭据/环境变量，也不入库、不经接口返回、不写日志
   research:
     max-results: "${RESEARCH_MAX_RESULTS:8}"
+  # 补充材料：PDF 整份交 Qwen PDF 理解模型解析（复用已启用的 Qwen provider，无需额外凭据）
+  # 仅当 Qwen 不可用/全部模型失败时才回退本地 PDFBox 文本层
+  attachment:
+    pdf:
+      # 模型尝试顺序（第一个成功即用）；可用 Qwen 提供方为 DashScope/百炼
+      models: "${PDF_MODEL_NAMES:qwen3.8-flash,qwen3.8-max,qwen4-max}"
+      # 单次模型调用超时（秒）；connect 固定 10s
+      attempt-timeout-seconds: "${PDF_MODEL_ATTEMPT_TIMEOUT_SECONDS:120}"
+      # 单次请求内所有 PDF 走模型解析的总预算（秒，含所有模型尝试）；单 PDF/整体均 ≤120s，
+      # 与前端 create 请求 180s 超时匹配，超出后回退 PDFBox（远低于 5 分钟总预算上限）
+      total-budget-seconds: "${PDF_MODEL_TOTAL_BUDGET_SECONDS:120}"
 
 logging:
   level:

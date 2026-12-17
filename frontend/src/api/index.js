@@ -20,7 +20,7 @@ export const removeInviteCode = (id) => http.delete(`/invite-codes/${id}`)
 export const fetchHorizonSuggestion = (data) =>
   http.post('/life/horizon-suggestion', data, { silent: true, timeout: 25000 })
 export const createLifeExploration = (formData) =>
-  http.post('/life/explorations', formData, { silent: true, timeout: 60000 })
+  http.post('/life/explorations', formData, { silent: true, timeout: 180000 })
 export const fetchLifeExploration = (id) =>
   http.get(`/life/explorations/${id}`, { silent: true })
 export const updateLifeTendency = (id, routeKey) =>

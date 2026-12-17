@@ -33,7 +33,7 @@
             </template>
           </el-table-column>
 
-          <el-table-column label="名称" width="190">
+          <el-table-column label="名称" min-width="140">
             <template #default="{ row }">
               <span class="llm-provider-name">
                 {{ row.name }}
@@ -42,13 +42,13 @@
             </template>
           </el-table-column>
 
-          <el-table-column label="接口地址" width="210">
+          <el-table-column label="接口地址" min-width="280">
             <template #default="{ row }">
               <span class="llm-mono" :title="row.baseUrl">{{ row.baseUrl }}</span>
             </template>
           </el-table-column>
 
-          <el-table-column label="模型" width="150">
+          <el-table-column label="模型" min-width="130">
             <template #default="{ row }">
               <span class="llm-mono" :title="row.model">{{ row.model }}</span>
             </template>
