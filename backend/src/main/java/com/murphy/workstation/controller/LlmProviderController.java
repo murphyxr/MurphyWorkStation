@@ -2,6 +2,8 @@ package com.murphy.workstation.controller;
 
 import com.murphy.workstation.common.ApiResponse;
 import com.murphy.workstation.dto.LlmProviderRequest;
+import com.murphy.workstation.dto.LlmProviderTestRequest;
+import com.murphy.workstation.dto.LlmProviderTestResult;
 import com.murphy.workstation.dto.LlmProviderView;
 import com.murphy.workstation.service.LlmProviderService;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -61,5 +63,16 @@ public class LlmProviderController {
     public ApiResponse<LlmProviderView> test(@PathVariable Long id) {
         LlmProviderService.TestOutcome outcome = providerService.test(id);
         return ApiResponse.success(outcome.getMessage(), outcome.getView());
+    }
+
+    /**
+     * 未保存配置的连接测试：用请求给出的配置测试连接，不写入/修改任何数据库字段。
+     * 无论成功失败都返回 code=0，data 为 {ok, message, latencyMs, model}；不返回 API Key。
+     */
+    @PostMapping("/test")
+    public ApiResponse<LlmProviderTestResult> testUnsaved(
+            @RequestBody(required = false) LlmProviderTestRequest req) {
+        LlmProviderTestResult result = providerService.testUnsaved(req);
+        return ApiResponse.success(result.getMessage(), result);
     }
 }

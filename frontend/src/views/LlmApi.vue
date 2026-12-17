@@ -100,7 +100,6 @@
       v-model="dialogVisible"
       :provider="editingProvider"
       @saved="onSaved"
-      @tested="onTested"
     />
   </section>
 </template>
@@ -210,14 +209,6 @@ function onSaved() {
   dialogVisible.value = false
   toast('保存成功')
   loadData()
-}
-
-function onTested(view) {
-  if (view && typeof view === 'object' && view.id !== undefined) {
-    applyProviderUpdate(view.id, view)
-  } else {
-    loadData()
-  }
 }
 
 async function onTest(row) {

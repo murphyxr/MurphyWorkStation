@@ -304,6 +304,8 @@
   /* ---------- 顶栏 ---------- */
   --console-topbar-h: 64px;
   --console-topbar-bg: rgba(4, 9, 18, 0.55);
+  /* 用户侧（/life*）浅色页面上复用深空顶栏时的实色底，避免半透明底在黑底以外的页面发灰 */
+  --console-life-topbar-bg: #060b17;
   --console-topbar-border: rgba(90, 130, 190, 0.18);
   --console-brand-gap: 11px;
   --console-mark-size: 34px;

@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.murphy.workstation.common.BizException;
 import com.murphy.workstation.common.ErrorCode;
 import com.murphy.workstation.dto.LlmProviderRequest;
+import com.murphy.workstation.dto.LlmProviderTestRequest;
+import com.murphy.workstation.dto.LlmProviderTestResult;
 import com.murphy.workstation.dto.LlmProviderView;
 import com.murphy.workstation.entity.LlmProvider;
 import com.murphy.workstation.mapper.LlmProviderMapper;
@@ -272,6 +274,109 @@ public class LlmProviderService {
         // 只记录 id 与成功与否，不记录 Key 或上游正文
         log.info("大模型连接测试: id={}, ok={}, latencyMs={}", id, ok, latency);
         return new TestOutcome(LlmProviderView.from(provider), message);
+    }
+
+    /**
+     * 未保存配置的连接测试（编辑弹窗里的「测试连接」）：用请求给出的配置发一次最小 chat 请求。
+     *
+     * <p>不写入/修改任何数据库字段（不写 last_test_*，不插入、不更新 provider），只在内存中
+     * 组装临时配置调用上游；新建（无 id）时 apiKey 必填，编辑（带 id）时 apiKey 为空则复用
+     * 已保存的加密 Key；id 不存在返回 404 LLM_PROVIDER_NOT_FOUND。
+     * 无论连接成功与否都以结果对象返回（调用方返回 code=0，ok=false 表示测试失败）。</p>
+     */
+    public LlmProviderTestResult testUnsaved(LlmProviderTestRequest req) {
+        if (req == null) {
+            throw validation("请求参数不能为空");
+        }
+        LlmProvider saved = null;
+        if (req.getId() != null) {
+            saved = providerMapper.selectById(req.getId());
+            if (saved == null) {
+                throw notFound();
+            }
+        }
+
+        // baseUrl：新建必填并校验；编辑时缺省/空白沿用已保存值，填写则按现有规则校验
+        String baseUrl;
+        if (saved != null && (req.getBaseUrl() == null || req.getBaseUrl().trim().isEmpty())) {
+            baseUrl = saved.getBaseUrl();
+        } else {
+            baseUrl = normalizeBaseUrl(req.getBaseUrl());
+        }
+        // model：同上
+        String model;
+        if (saved != null && (req.getModel() == null || req.getModel().trim().isEmpty())) {
+            model = saved.getModel();
+        } else {
+            model = normalizeModel(req.getModel());
+        }
+        // apiKey：填写则使用请求值（仅内存加密用于本次调用）；为空时新建报错、编辑沿用已保存密文
+        String cipherText;
+        String rawKey = normalizeApiKey(req.getApiKey());
+        if (rawKey != null) {
+            cipherText = cipher.encrypt(rawKey);
+        } else if (saved != null) {
+            cipherText = saved.getApiKeyCipher();
+        } else {
+            throw validation("请输入 API Key");
+        }
+        // 其余参数：填写则校验，否则编辑沿用已保存值、新建用默认值
+        BigDecimal temperature;
+        if (req.getTemperature() != null) {
+            temperature = normalizeTemperature(req.getTemperature());
+        } else if (saved != null && saved.getTemperature() != null) {
+            temperature = saved.getTemperature();
+        } else {
+            temperature = DEFAULT_TEMPERATURE;
+        }
+        int maxTokens;
+        if (req.getMaxTokens() != null) {
+            maxTokens = normalizeMaxTokens(req.getMaxTokens());
+        } else if (saved != null && saved.getMaxTokens() != null) {
+            maxTokens = saved.getMaxTokens();
+        } else {
+            maxTokens = DEFAULT_MAX_TOKENS;
+        }
+        int timeoutSeconds;
+        if (req.getTimeoutSeconds() != null) {
+            timeoutSeconds = normalizeTimeoutSeconds(req.getTimeoutSeconds());
+        } else if (saved != null && saved.getTimeoutSeconds() != null) {
+            timeoutSeconds = saved.getTimeoutSeconds();
+        } else {
+            timeoutSeconds = DEFAULT_TIMEOUT_SECONDS;
+        }
+
+        // 仅内存中的临时配置；不设 id、不落库
+        LlmProvider temporary = new LlmProvider();
+        temporary.setProviderType(PROVIDER_TYPE_OPENAI);
+        temporary.setBaseUrl(baseUrl);
+        temporary.setModel(model);
+        temporary.setApiKeyCipher(cipherText);
+        temporary.setApiKeyLast4("");
+        temporary.setTemperature(temperature);
+        temporary.setMaxTokens(maxTokens);
+        temporary.setTimeoutSeconds(timeoutSeconds);
+        temporary.setEnabled(1);
+        temporary.setIsDefault(0);
+
+        List<LlmService.ChatMessage> messages = Collections.singletonList(
+                new LlmService.ChatMessage("user", "ping"));
+        // 与已保存测试一致：timeout 封顶 30s，max_tokens 封顶 32
+        int timeout = Math.max(1, Math.min(timeoutSeconds, 30));
+        int pingMaxTokens = Math.max(1, Math.min(maxTokens, 32));
+        LlmService.ChatResult result = llmService.callProvider(temporary, messages, 0.0,
+                pingMaxTokens, timeout);
+        boolean ok = result.isSuccess();
+        String message = ok
+                ? ("连接成功 · " + result.getLatencyMs() + " ms · " + model + " 已响应")
+                : (result.getErrorMessage() == null ? "连接失败" : result.getErrorMessage());
+        if (message.length() > MESSAGE_MAX) {
+            message = message.substring(0, MESSAGE_MAX);
+        }
+        int latency = (int) Math.min(result.getLatencyMs(), Integer.MAX_VALUE);
+        // 不写数据库、不写 last_test_*；日志只记录成功与否与耗时，不含 Key、接口地址或请求体
+        log.info("大模型连接测试（未保存配置）: ok={}, latencyMs={}", ok, latency);
+        return new LlmProviderTestResult(ok, message, latency, model);
     }
 
     private void clearDefault(Long exceptId, LocalDateTime now) {

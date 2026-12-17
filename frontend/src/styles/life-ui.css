@@ -60,7 +60,6 @@
   --container-gutter-desktop: 22px;
   --container-gutter-tablet: 18px;
   --container-gutter-phone: 16px;
-  --nav-bg: rgba(255, 255, 255, 0.76);
   --hero-bg: #eef5fd;
   --hero-fg: #1d1d1f;
   --hero-muted: #5a6b7d;
@@ -70,9 +69,11 @@
 
   position: fixed;
   inset: 0;
+  display: flex;
+  flex-direction: column;
   overflow-x: hidden;
   overflow-y: auto;
-  background: var(--bg);
+  background: var(--surface);
   color: var(--fg);
   font-family: var(--font-body);
   font-size: var(--text-base);
@@ -83,6 +84,14 @@
   color-scheme: light;
   transition: background-color var(--motion-base) var(--ease-standard),
     color var(--motion-base) var(--ease-standard);
+}
+
+/* 顶部 HeaderBar + main 填满剩余视口；内容超高时由 .life-app 滚动承接 */
+.life-app > main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .life-app[data-theme="dark"] {
@@ -104,7 +113,6 @@
   --danger: #ff453a;
   --elev-raised: 0 12px 32px rgba(0, 0, 0, 0.5);
   --focus-ring: 0 0 0 4px color-mix(in oklab, var(--accent), transparent 60%);
-  --nav-bg: rgba(0, 0, 0, 0.68);
   --hero-bg: #0f1a2a;
   --hero-fg: #f5f5f7;
   --hero-muted: #a3b3c6;
@@ -155,61 +163,27 @@
   border: 0;
 }
 
-/* ------------------------------ nav ------------------------------ */
-.life-app .nav {
+/* --------------------------- header（复用 HeaderBar） --------------------------- */
+/*
+ * LifeNav 用 `.mws-console .mws-theme` 包裹 HeaderBar，以复用站内深空顶栏样式；
+ * 这里把 .mws-console 的 fixed 全屏定位覆盖为 sticky 文档流，并清除旧的自定义 nav 样式，
+ * 避免 `.life-app .avatar` 等旧规则与 HeaderBar 的 `.mws-console .avatar` 冲突。
+ */
+.life-app .life-header.mws-console {
   position: sticky;
+  inset: auto;
   top: 0;
-  z-index: 20;
-  background: var(--nav-bg);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--border-soft);
-  transition: background-color var(--motion-base) var(--ease-standard),
-    border-color var(--motion-base) var(--ease-standard);
+  z-index: 30;
+  flex: 0 0 auto;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
 }
-.life-app .nav-inner {
-  max-width: var(--container-max);
-  margin-inline: auto;
-  padding-inline: var(--container-gutter-desktop);
-  height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.life-app .nav-brand {
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: -0.011em;
-  color: var(--fg);
-  text-decoration: none;
-}
-.life-app .nav-sep { width: 1px; height: 14px; background: var(--border); flex: 0 0 auto; }
-.life-app .nav-context { font-size: var(--text-sm); color: var(--muted); white-space: nowrap; }
-.life-app .nav-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.life-app .icon-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--fg-2);
-  transition: background-color var(--motion-fast) var(--ease-standard),
-    color var(--motion-fast) var(--ease-standard);
-}
-.life-app .icon-btn:hover { background: var(--surface); color: var(--fg); }
-.life-app .icon-btn:active { transform: scale(0.96); }
-.life-app .icon-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.life-app .avatar {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  color: var(--fg-2);
-  background: var(--surface);
-  border: 1px solid var(--border-soft);
+/* 浅色/深色内容页上保持与站内深空顶栏一致的视觉（顶栏自带半透明底在浅底上会发灰） */
+.life-app .life-header .topbar {
+  background: var(--console-life-topbar-bg);
 }
 
 /* ------------------------------ hero ------------------------------ */
@@ -274,6 +248,26 @@
   padding: 26px 0 24px;
   transition: background-color var(--motion-base) var(--ease-standard);
 }
+
+/*
+ * 三个页面主内容区填满剩余视口（修复内容较短时底部白色断层）：
+ * compose / results / detail 撑满 main；内部 .container 在多余高度里垂直居中，
+ * 内容超高时 auto 外边距归零、由 .life-app 正常滚动，不裁切。
+ */
+.life-app .compose,
+.life-app .results,
+.life-app .detail {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.life-app .compose > .container,
+.life-app .results > .container,
+.life-app .detail > .container {
+  width: 100%;
+  margin-block: auto;
+}
+
 .life-app .compose-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 286px;
@@ -960,11 +954,11 @@
 
 /* ------------------------------ loading / failed / blocked ------------------------------ */
 .life-app .life-state {
-  min-height: calc(100vh - 44px);
+  flex: 1 0 auto;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding: 96px 20px 64px;
+  padding: 64px 20px;
   background: var(--surface);
 }
 .life-app .life-state-inner { width: min(560px, 100%); text-align: center; }
@@ -1024,9 +1018,11 @@
 }
 
 @media (max-width: 600px) {
+  .life-app .life-header .brand { gap: 8px; }
+  .life-app .life-header .brand-sub { display: none; }
+  .life-app .life-header .brand-name { font-size: 14px; white-space: nowrap; }
+  .life-app .life-header .top-right { gap: 8px; }
   .life-app .container { padding-inline: var(--container-gutter-phone); }
-  .life-app .nav-inner { height: 52px; gap: 10px; padding-inline: var(--container-gutter-phone); }
-  .life-app .icon-btn { width: 44px; height: 44px; }
   .life-app .hero .container { padding-top: 28px; padding-bottom: 24px; }
   .life-app .hero h1 { font-size: 32px; line-height: 1.12; }
   .life-app .hero-lead { margin-top: 8px; font-size: 17px; }
@@ -1078,6 +1074,5 @@
   .life-app .detail-actions .btn-quiet,
   .life-app .detail-actions .btn-pill { width: 100%; min-height: 48px; }
   .life-app .life-state { padding: 56px 16px 48px; }
-  .life-app .life-state { min-height: calc(100vh - 52px); }
   .life-app .life-state h1 { font-size: 24px; }
 }

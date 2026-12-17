@@ -2,7 +2,7 @@
 
 前后端分离的个人工作站：**Vue 3 + Spring Boot 2.7 + MyBatis-Plus + MySQL 8 + Nginx**，全套 **Docker** 部署。
 
-> 📘 需求与设计见 [`docs/MWS-SPEC-001-login-module.md`](docs/MWS-SPEC-001-login-module.md)（登录模块，v1.5.0）、[`docs/MWS-SPEC-002-admin-module.md`](docs/MWS-SPEC-002-admin-module.md)（管理端，v1.4.0）与 [`docs/MWS-SPEC-003-parallel-life.md`](docs/MWS-SPEC-003-parallel-life.md)（平行人生选择器与大模型 API，v1.5.0）。
+> 📘 需求与设计见 [`docs/MWS-SPEC-001-login-module.md`](docs/MWS-SPEC-001-login-module.md)（登录模块，v1.5.0）、[`docs/MWS-SPEC-002-admin-module.md`](docs/MWS-SPEC-002-admin-module.md)（管理端，v1.4.0）与 [`docs/MWS-SPEC-003-parallel-life.md`](docs/MWS-SPEC-003-parallel-life.md)（平行人生选择器与大模型 API，v1.6.0）。
 > 视觉基准为 [`design/login.html`](design/login.html)（登录）与 [`design/settings.html`](design/settings.html)（管理端深空主题）。
 
 ## 线上地址

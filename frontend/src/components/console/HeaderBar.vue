@@ -10,6 +10,27 @@
     </router-link>
 
     <div class="top-right">
+      <!-- 可选：用户侧页面（/life*）的主题切换；仅当传入 theme-toggle 时渲染，其它页面不受影响 -->
+      <button
+        v-if="themeToggle"
+        class="gear-btn theme-btn"
+        type="button"
+        :aria-label="themeToggleLabel"
+        :title="themeToggleLabel"
+        @click="emit('toggle-theme')"
+      >
+        <svg v-if="theme === 'dark'" width="19" height="19" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" />
+        </svg>
+        <svg v-else width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2z" />
+        </svg>
+      </button>
+
       <!-- FR-NAV-001 / FR-AUTH-001：设置图标仅 ADMIN 渲染；在设置页有青色激活态 -->
       <router-link
         v-if="admin"
@@ -50,6 +71,15 @@ import { useRoute, useRouter } from 'vue-router'
 import { clearSession, getUser } from '../../utils/session'
 import { confirmAction } from '../../utils/console'
 
+const props = defineProps({
+  /** 是否显示主题切换按钮（仅 /life* 用户侧页面传入） */
+  themeToggle: { type: Boolean, default: false },
+  /** 当前主题：light / dark（仅用于切换按钮的图标与无障碍文案） */
+  theme: { type: String, default: 'light' }
+})
+
+const emit = defineEmits(['toggle-theme'])
+
 const route = useRoute()
 const router = useRouter()
 
@@ -59,6 +89,7 @@ const displayName = computed(() => user.value.nickname || user.value.username ||
 const initial = computed(() => (displayName.value || '?').charAt(0).toUpperCase())
 const roleLabel = computed(() => user.value.role || 'USER')
 const inSettings = computed(() => route.path.startsWith('/settings'))
+const themeToggleLabel = computed(() => (props.theme === 'dark' ? '切换到浅色外观' : '切换到深色外观'))
 
 async function onCommand(command) {
   if (command !== 'logout') return

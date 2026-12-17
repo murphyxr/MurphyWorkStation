@@ -32,3 +32,6 @@ export const createLlmProvider = (data) => http.post('/llm-providers', data)
 export const updateLlmProvider = (id, data) => http.put(`/llm-providers/${id}`, data)
 export const removeLlmProvider = (id) => http.delete(`/llm-providers/${id}`)
 export const testLlmProvider = (id) => http.post(`/llm-providers/${id}/test`, {}, { timeout: 40000 })
+/** 弹窗内「先测试、后保存」：body 同表单字段，可选 id（编辑且 API Key 留空时用已保存 Key） */
+export const testLlmProviderDraft = (payload) =>
+  http.post('/llm-providers/test', payload, { timeout: 40000 })

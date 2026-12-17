@@ -95,16 +95,14 @@
 
       <div v-if="testState" class="llm-test-result" :class="{ 'is-fail': !testState.ok }" role="status">
         <span class="llm-test-icon" aria-hidden="true">{{ testState.ok ? '✓' : '!' }}</span>
-        <span>{{ testState.ok ? '上次测试：' : '测试失败：' }}{{ testState.message }}</span>
+            <span>{{ testState.ok ? '测试结果：' : '测试失败：' }}{{ testState.message }}</span>
       </div>
     </el-form>
 
     <template #footer>
       <div class="llm-dialog-foot">
         <el-button
-          :disabled="!isEdit || testing"
           :loading="testing"
-          :title="isEdit ? '' : '保存配置后可测试连接'"
           @click="onTest"
         >
           测试连接
@@ -122,10 +120,10 @@
 /**
  * 大模型 provider 新增/编辑弹窗（MWS-SPEC-003 FR-LLM-003 / FR-LLM-004）
  *  - API Key：新增必填；编辑留空保持原值；不回显明文
- *  - 测试连接：仅编辑已保存配置可用；使用已保存的配置
+ *  - 测试连接：使用当前表单值先试后存（新建无需先保存；编辑带 id，API Key 留空时用已保存 Key）
  */
 import { computed, reactive, ref, watch } from 'vue'
-import { createLlmProvider, testLlmProvider, updateLlmProvider } from '../../api'
+import { createLlmProvider, testLlmProviderDraft, updateLlmProvider } from '../../api'
 import { toast } from '../../utils/console'
 
 const props = defineProps({
@@ -133,7 +131,7 @@ const props = defineProps({
   provider: { type: Object, default: null }
 })
 
-const emit = defineEmits(['update:modelValue', 'saved', 'tested'])
+const emit = defineEmits(['update:modelValue', 'saved'])
 
 const visible = computed({
   get: () => props.modelValue,
@@ -170,6 +168,42 @@ function buildTestMessage(source) {
   }
   if (source.lastTestMessage) return String(source.lastTestMessage)
   return '连接失败'
+}
+
+/** 草稿测试响应：{ ok, message, latencyMs, model } */
+function buildDraftTestResult(data) {
+  const source = data && typeof data === 'object' ? data : {}
+  const ok = source.ok === true || source.ok === 1 || source.ok === '1'
+  let message
+  if (ok) {
+    message =
+      '连接成功 · ' +
+      (source.latencyMs ?? source.lastTestLatencyMs ?? 0) +
+      ' ms · ' +
+      (source.model || form.model || '') +
+      ' 已响应'
+  } else {
+    message = source.message ? String(source.message) : '连接失败'
+  }
+  return { ok, message }
+}
+
+/** 构造提交/测试 payload；includeId 用于草稿测试（编辑时带 id，API Key 留空则沿用已保存 Key） */
+function buildPayload(includeId) {
+  const payload = {
+    name: form.name.trim(),
+    baseUrl: form.baseUrl.trim(),
+    model: form.model.trim(),
+    temperature: Number(form.temperature),
+    maxTokens: Math.round(Number(form.maxTokens)),
+    timeoutSeconds: Math.round(Number(form.timeoutSeconds)),
+    enabled: !!form.enabled,
+    isDefault: !!form.isDefault
+  }
+  const apiKey = String(form.apiKey || '').trim()
+  if (apiKey) payload.apiKey = apiKey
+  if (includeId && isEdit.value) payload.id = props.provider.id
+  return payload
 }
 
 const apiKeyPlaceholder = computed(() =>
@@ -268,18 +302,7 @@ async function onSubmit() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
 
-  const payload = {
-    name: form.name.trim(),
-    baseUrl: form.baseUrl.trim(),
-    model: form.model.trim(),
-    temperature: Number(form.temperature),
-    maxTokens: Math.round(Number(form.maxTokens)),
-    timeoutSeconds: Math.round(Number(form.timeoutSeconds)),
-    enabled: !!form.enabled,
-    isDefault: !!form.isDefault
-  }
-  const apiKey = String(form.apiKey || '').trim()
-  if (apiKey) payload.apiKey = apiKey
+  const payload = buildPayload(false)
 
   saving.value = true
   try {
@@ -297,21 +320,20 @@ async function onSubmit() {
 }
 
 async function onTest() {
-  if (!isEdit.value || testing.value) return
-  const id = props.provider.id
+  if (testing.value) return
+  // 新建/编辑统一先校验必要字段：Base URL、模型名；新建时 API Key 必填（编辑可留空沿用已保存 Key）
+  const valid = await formRef.value
+    .validateField(['baseUrl', 'model', 'apiKey'])
+    .then(() => true)
+    .catch(() => false)
+  if (!valid) return
   testing.value = true
   try {
-    const data = await testLlmProvider(id)
-    if (data && typeof data === 'object') {
-      const ok = truthy(data.lastTestOk)
-      const message = buildTestMessage(data)
-      testState.value = { ok, message: message || (ok ? '连接成功' : '连接失败') }
-      emit('tested', data)
-      toast(message || (ok ? '连接成功' : '连接失败'), ok ? 'success' : 'error')
-    } else {
-      testState.value = { ok: false, message: '连接失败' }
-      toast('连接失败', 'error')
-    }
+    // 不保存配置：调用草稿测试接口，结果只保留在本弹窗（不更新父列表行）
+    const data = await testLlmProviderDraft(buildPayload(true))
+    const result = buildDraftTestResult(data)
+    testState.value = result
+    toast(result.message, result.ok ? 'success' : 'error')
   } catch (error) {
     const message = (error && error.message) || '连接失败'
     testState.value = { ok: false, message }

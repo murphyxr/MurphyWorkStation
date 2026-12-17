@@ -8,7 +8,7 @@
 | 文档编号 | MWS-SPEC-003 |
 | 文档名称 | 平行人生选择器与大模型 API 管理规格说明书 |
 | 所属产品 | Murphy 的个人工作站（Murphy Workstation） |
-| 文档版本 | 1.5.0 |
+| 文档版本 | 1.6.0 |
 | 文档状态 | 草案（待评审） |
 | 编写依据 | ISO/IEC/IEEE 29148:2018 |
 | 对应设计 | `design/session-663417bf-56e8-4a40-abc3-75eadf79d45a/board.json` |
@@ -26,6 +26,7 @@
 | 1.3.0 | 2026-12-17 | 联网检索改为后端内置、默认自动启用；删除管理端联网检索配置区、配置接口与 `web_search_config` 表 | Murphy | 待评审 |
 | 1.4.0 | 2026-12-17 | 「其他依据」更名「补充材料」；结果页新增「回到岔路口」；推演窗口改为收起式编辑；新增 390×844 移动端设计帧与适配要求 | Murphy | 待评审 |
 | 1.5.0 | 2026-12-17 | 联网检索改为复用已配置的 DeepSeek provider 的 API Key 调用 DeepSeek Search API；移除 Tavily 与额外环境变量；DeepSeek / Qwen 作为生成 provider 共用检索结果 | Murphy | 待评审 |
+| 1.6.0 | 2026-12-17 | 上线反馈修复：用户侧顶栏复用全站 HeaderBar；主内容区域填满视口并垂直居中；测试连接支持未保存配置（新增 draft test 接口） | Murphy | 待评审 |
 
 ### 审批
 
@@ -168,6 +169,7 @@
 - 主色只用 Apple 蓝 `#0071e3`（深色主题 `#2997ff`）做选中与主操作；其余为中性色。
 - 默认浅色主题，提供深色主题切换；两套均走 CSS 变量。
 - 首屏背景不是黑色：浅色主题为 `#eef5fd`，深色主题为 `#0f1a2a`。
+- **顶栏一致性（v1.6.0 上线反馈）**：用户侧三页 MUST 复用全站 `HeaderBar`（深空顶栏：Logo mark、管理员齿轮、用户菜单/退出），不再使用自定义白底导航；主题切换作为 HeaderBar 的可选按钮保留。主体内容继续使用 Apple 令牌。
 - 管理端大模型 API 页沿用设置区已有的深空风格设计（R-07）；仅新增第三个菜单项。
 - 页面不堆叠说教式说明文字；界面文案尽量短。
 
@@ -208,7 +210,7 @@
 
 ### FR-LIFE-010　页面结构　【P0】
 **描述**：页面 MUST 包含：
-- 顶部导航：Murphy 工作站、平行人生选择器、深浅色切换、头像；
+- 顶部导航：复用全站 HeaderBar（Logo mark、管理员齿轮、用户菜单/退出，可选主题切换）；
 - 深色首屏区：`第 1 步`、标题「此刻，你站在哪个岔路口？」、短引导「写下难题，摆出选项。」；
 - 浅色内容区：左侧白色表单 + 右侧操作栏。
 
@@ -376,6 +378,12 @@
 - 点击「回到岔路口」MUST 跳转 `/life` 输入页，用户可修改后重新生成；
 - 详情页保留「返回三条路线」，不改变 FR-LIFE-043 / FR-LIFE-051 的其它行为。
 
+### FR-LIFE-060　视口高度铺满　【P0】
+- 三个用户页面 MUST 以整屏滚动容器填满视口：`.life-app` 为纵向 flex、主区域 `flex:1`、主内容 section 填满剩余高度；
+- 当视口高于内容时，主内容块 MUST 在剩余空间内垂直居中（`margin-block:auto` 或等效方式）；内容超高时不得被裁切，按正常滚动；
+- 底部不得出现大片纯白断层；页面底层背景使用 `var(--surface)`；
+- 页头复用全站 HeaderBar（见 2.3）；此规则对输入页、结果页、详情页均生效。
+
 ## 3.5 路线详情 `/life/detail/{id}/{routeKey}`
 
 ### FR-LIFE-050　内容　【P0】
@@ -463,6 +471,13 @@
 - 检索复用已配置的 DeepSeek provider：用其 baseUrl 与加密保存的 API Key 调用 DeepSeek Search API，不新增独立的搜索凭据、不提供管理端搜索配置；
 - DeepSeek / Qwen 均可作为生成 provider，共用同一份检索结果；Qwen 原生 `enable_search` 暂不接入（后续可扩展）；
 - 检索失败时的降级规则见 FR-RESEARCH-003。
+
+### FR-LLM-012　未保存配置测试连接　【P0】
+- 大模型配置弹窗的「测试连接」MUST 无需先保存即可执行，**包括新建**；不得因未保存而禁用；
+- 新增 `POST /api/llm-providers/test`（ADMIN）。请求 JSON：`{ id?, baseUrl, apiKey?, model, temperature?, maxTokens?, timeoutSeconds? }`；
+- 新建无 id 时 apiKey 必填；编辑带 id 且 apiKey 留空时 MUST 使用已保存 provider 的加密 Key；id 不存在返回 404；
+- 该接口 MUST NOT 写入或修改任何数据库字段（包括 last_test_*）；调用失败/成功都返回 code=0，`data` 为 `{ ok, message, latencyMs, model }`，连接失败以 `ok=false` + `message` 表示；
+- 列表行上的测试连接继续使用 `POST /api/llm-providers/{id}/test`，该接口仍写 last_test_*；两个接口均不得回显 API Key。
 
 ## 3.7 权限、共享与配额
 
@@ -688,6 +703,7 @@ PUT /api/life/explorations/12/tendency
 | POST | `/api/llm-providers` | ADMIN | 新增 |
 | PUT | `/api/llm-providers/{id}` | ADMIN | 修改；Key 留空保留原值 |
 | DELETE | `/api/llm-providers/{id}` | ADMIN | 删除 |
+| POST | `/api/llm-providers/test` | ADMIN | 测试未保存的表单配置，不落库 |
 | POST | `/api/llm-providers/{id}/test` | ADMIN | 测试连接 |
 
 Provider 对外视图字段：`id, name, providerType, baseUrl, model, apiKeyMasked, temperature, maxTokens, timeoutSeconds, enabled, isDefault, sortOrder, lastTestAt, lastTestOk, lastTestMessage, lastTestLatencyMs, createdAt, updatedAt`。
@@ -1093,7 +1109,7 @@ B. {optionB}
 
 **写下岔路**
 ```
-nav: Murphy 工作站 / 平行人生选择器 / 主题 / 头像
+顶栏: 全站 HeaderBar（Logo mark、管理员齿轮、用户菜单、可选主题切换）
 hero: 第 1 步 · 标题 · 短引导
 compose:
   左表单: 问题(≥10字) / 背景(≤200字) / 选项 A–D(2–4) / 关注领域 chips
@@ -1104,7 +1120,7 @@ compose:
 
 **三条路线**
 ```
-nav
+顶栏: 全站 HeaderBar
 hero: 推演结果 · 同一个岔路口，N 种未来。 · 问题（≤2 行）· 推演 {horizonValue} {unitLabel} / 已附 N 份材料 / 联网检索 N 个来源
 浅灰区: 三列卡片
   每张: A · 路线名 · ○勾选 / 一句话 / 时间线×3 / 得到 / 代价 / 不确定 / 查看详情
@@ -1113,7 +1129,7 @@ hero: 推演结果 · 同一个岔路口，N 种未来。 · 问题（≤2 行�
 
 **路线详情**
 ```
-nav
+顶栏: 全站 HeaderBar
 hero: 路线 A · 路线名 · tagline · 推演 {horizonValue} {unitLabel} / 已附 N 份材料 / 联网检索 N 个来源
 浅灰区:
   左: 时间线（完整句子×3）
@@ -1182,6 +1198,8 @@ hero: 路线 A · 路线名 · tagline · 推演 {horizonValue} {unitLabel} / �
 | AC-26 | 搜索结果按不可信数据处理：剥离 HTML/script、限长、不跟随 URL；来源链接仅 http/https | FR-RESEARCH-007 | 接口 + 安全测试 |
 | AC-27 | 结果页有「回到岔路口」并跳转 `/life`；详情页仍可「返回三条路线」 | FR-LIFE-046 | E2E |
 | AC-28 | 390×844 下三页无横向滚动；主要控件触控区 ≥44px；主按钮 ≥48px；画布移动端页签有对应三帧 | FR-MOBILE-001~003 / NFR-RESP-001 | 手工 + E2E |
+| AC-29 | 用户侧三页顶栏与全站 HeaderBar 一致（Logo mark、管理员齿轮、用户菜单/退出）；高度铺满且主内容垂直居中，底部无白色断层 | FR-LIFE-060 / 2.3 | E2E / 截图 |
+| AC-30 | 新建 provider 未保存时可直接测试连接并显示结果；draft 测试不写 last_test_*；保存后列表测试仍正常 | FR-LLM-012 | E2E + 接口 |
 
 ---
 
