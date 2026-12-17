@@ -1,0 +1,204 @@
+/**
+ * 登录模块共享表单原语（自绘，遵循 CON-01：登录卡片不使用 Element Plus 皮肤）
+ *
+ * LoginPane / RegisterPane 共用同一套控件样式，避免两个面板各写一份后出现像素偏差；
+ * 颜色 / 字号 / 圆角 / 动效时长一律引用 styles/tokens.css 的变量（NFR-MAINT-001）。
+ */
+
+/* ============================= 卡片标题区 ============================= */
+
+.card-head { margin-bottom: var(--sp-10); }
+.card-head .eyebrow {
+  font-size: var(--fs-eyebrow); letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--eyebrow); opacity: 0.8;
+}
+.card-head h2 {
+  margin: var(--sp-4) 0 var(--sp-2); font-size: var(--fs-title); font-weight: 600;
+  letter-spacing: 0.5px; color: var(--text);
+}
+.card-head .sub { margin: 0; font-size: var(--fs-subtitle); color: var(--subtitle); }
+
+/* ================================ 表单域 ================================ */
+
+.field { margin-bottom: var(--field-gap); }
+.field label {
+  display: block; font-size: var(--fs-label); letter-spacing: 0.08em;
+  color: var(--label); margin-bottom: var(--sp-3);
+}
+
+.control {
+  position: relative; display: flex; align-items: center; height: var(--h-control);
+  border-radius: var(--radius-sm); background: var(--control-bg);
+  border: 1px solid var(--control-border);
+  transition: border-color var(--dur-control) ease, box-shadow var(--dur-control) ease,
+    background var(--dur-control) ease;
+}
+.control:hover { border-color: var(--control-border-hover); }
+
+/* 附录 A.3 聚焦态：1px 青色描边 + 3px 青色环 + 紫色外发光 */
+.control:focus-within {
+  border-color: var(--control-border-focus); background: var(--control-bg-focus);
+  box-shadow: var(--control-focus-ring);
+}
+/* 附录 A.3 错误态 */
+.control.is-error { border-color: var(--error); }
+
+.control .ico {
+  width: var(--sp-15); flex: 0 0 auto; display: grid; place-items: center;
+  color: var(--control-icon); transition: color var(--dur-control) ease;
+}
+.control:focus-within .ico { color: var(--cyan); }
+
+.control input {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent;
+  color: var(--text); font-size: var(--fs-input); letter-spacing: 0.02em;
+  padding-right: var(--sp-5); font-family: inherit;
+}
+.control input::placeholder { color: var(--control-placeholder); }
+.control input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  transition: background-color 999999s ease-in-out 0s;
+}
+
+.err { margin: var(--sp-2) 0 0; font-size: var(--fs-error); line-height: 1.4; color: var(--error); }
+
+/* 密码可见性切换（FR-LGN-003） */
+.eye {
+  flex: 0 0 auto; height: 100%; padding: 0 var(--sp-5); border: 0; background: transparent;
+  color: var(--control-icon); cursor: pointer; display: grid; place-items: center;
+  transition: color var(--dur-control) ease;
+}
+.eye:hover { color: var(--cyan); }
+
+/* ========================= 记住我 / 忘记密码 ========================= */
+
+.row-between {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5);
+  margin: var(--sp-1) 0 var(--sp-9); font-size: var(--fs-subtitle);
+}
+.remember {
+  position: relative; display: inline-flex; align-items: center; gap: var(--sp-3);
+  color: var(--remember); cursor: pointer; user-select: none;
+}
+/* 视觉隐藏但保留键盘可达（4.1.2 Tab 顺序要求「记住我」可聚焦） */
+.remember input {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.box {
+  width: var(--size-checkbox); height: var(--size-checkbox); flex: 0 0 auto;
+  border-radius: var(--radius-checkbox); border: 1px solid var(--checkbox-border);
+  display: grid; place-items: center;
+  transition: background var(--dur-fade) ease, border-color var(--dur-fade) ease,
+    box-shadow var(--dur-fade) ease;
+}
+.remember input:checked + .box {
+  background: var(--btn-gradient); border-color: transparent;
+  box-shadow: var(--checkbox-checked-shadow);
+}
+.box svg { opacity: 0; stroke: var(--checkbox-check); transition: opacity var(--dur-fade) ease; }
+.remember input:checked + .box svg { opacity: 1; }
+.remember input:focus-visible + .box {
+  border-color: var(--control-border-focus); box-shadow: var(--control-focus-ring);
+}
+
+.link {
+  border: 0; padding: 0; background: none; font-family: inherit; font-size: inherit;
+  color: var(--link); text-decoration: none; cursor: pointer;
+  transition: color var(--dur-tab) ease;
+}
+.link:hover { color: var(--cyan); }
+
+.hint {
+  margin: var(--sp-3) 0 0; padding: var(--sp-3) var(--sp-5); border-radius: var(--radius-sm);
+  background: var(--control-bg); border: 1px dashed var(--w-tip-border);
+  font-size: var(--fs-error); line-height: 1.6; color: var(--hint);
+}
+
+/* ================================ 按钮 ================================ */
+
+.btn {
+  position: relative; width: 100%; height: var(--h-btn); border: 0; cursor: pointer;
+  border-radius: var(--radius-sm); font-family: inherit; font-size: var(--fs-button);
+  font-weight: 600; letter-spacing: 0.16em; color: var(--btn-text);
+  background: var(--btn-gradient); box-shadow: var(--btn-shadow); overflow: hidden;
+  transition: transform var(--dur-button) ease, box-shadow var(--dur-control) ease,
+    filter var(--dur-control) ease;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px); box-shadow: var(--btn-shadow-hover); filter: brightness(1.06);
+}
+.btn:active:not(:disabled) { transform: translateY(0); }
+/* 按钮高光扫过（FR-BGD-005 需可关闭） */
+.btn::after {
+  content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+  background: var(--btn-shine); transform: skewX(-18deg);
+  animation: btn-shine var(--dur-shine) ease-in-out infinite;
+}
+.btn:disabled {
+  cursor: not-allowed; opacity: var(--btn-disabled-opacity);
+  filter: saturate(0.75); transform: none;
+}
+.btn.ghost {
+  margin-top: var(--sp-4); background: transparent; border: 1px solid var(--ghost-border);
+  color: var(--ghost-text); box-shadow: none;
+}
+.btn.ghost::after { display: none; }
+.btn.ghost:hover:not(:disabled) {
+  border-color: var(--ghost-border-hover); color: var(--ghost-text-hover);
+  box-shadow: var(--ghost-shadow-hover);
+}
+
+@keyframes btn-shine {
+  0%, 55% { left: -60%; }
+  100% { left: 130%; }
+}
+
+/* ============================= 卡片轻提示 ============================= */
+
+.alert {
+  display: flex; align-items: flex-start; gap: var(--sp-3); margin: 0 0 var(--sp-6);
+  padding: var(--sp-3) var(--sp-5); border-radius: var(--radius-sm);
+  border: 1px solid transparent; font-size: var(--fs-alert); line-height: 1.5;
+}
+.alert.is-error {
+  background: var(--alert-error-bg); border-color: var(--alert-error-border);
+  color: var(--alert-error-text);
+}
+.alert.is-success {
+  background: var(--alert-ok-bg); border-color: var(--alert-ok-border);
+  color: var(--alert-ok-text);
+}
+.alert svg { flex: 0 0 auto; margin-top: 1px; }
+
+/* ======================== 注册面板紧凑尺寸 ======================== */
+
+.reg-pane .card-head { margin-bottom: var(--sp-7); }
+.reg-pane .card-head h2 { margin: var(--sp-3) 0 var(--sp-1); }
+.reg-form .field { margin-bottom: var(--field-gap-sm); }
+.reg-form .field label { margin-bottom: var(--sp-2); }
+.reg-form .control { height: var(--h-control-sm); }
+.reg-form .btn { height: var(--h-btn-sm); }
+.reg-form .btn.is-submit { margin-top: var(--sp-1); }
+
+/* ============================= 焦点可见性 ============================= */
+
+.btn:focus-visible,
+.tab:focus-visible,
+.eye:focus-visible,
+.link:focus-visible {
+  outline: 1px solid var(--control-border-focus); outline-offset: 2px;
+  box-shadow: var(--control-focus-ring);
+}
+
+/* ====================== 动效降级（FR-BGD-005） ====================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .btn::after { display: none; animation: none; }
+  .btn,
+  .control,
+  .eye,
+  .link,
+  .box,
+  .box svg { transition: none; }
+}

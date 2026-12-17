@@ -1,0 +1,68 @@
+server:
+  port: 8080
+  forward-headers-strategy: native
+
+spring:
+  application:
+    name: murphy-workstation
+  datasource:
+    url: jdbc:mysql://${DB_HOST:host.docker.internal}:${DB_PORT:3306}/${DB_NAME:murphy_workstation}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&rewriteBatchedStatements=true
+    username: ${DB_USER:appuser}
+    password: ${DB_PASSWORD:appuser}
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 2
+      connection-timeout: 20000
+  # Schema is owned by explicit SQL, not by an ORM auto-DDL guess.
+  sql:
+    init:
+      mode: always
+      continue-on-error: false
+      schema-locations: classpath:schema.sql
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      table-prefix: ""
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expire-hours: ${JWT_EXPIRE_HOURS:168}
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD}
+  # OI-04：天气数据源与坐标可配置，默认上海浦东（Open-Meteo，免 key）
+  weather:
+    forecast-url: "${WEATHER_FORECAST_URL:https://api.open-meteo.com/v1/forecast}"
+    air-quality-url: "${WEATHER_AIR_QUALITY_URL:https://air-quality-api.open-meteo.com/v1/air-quality}"
+    # 位置来源：访问者 IP 归属地（FR-WTH-004）；以下三项为定位失败/内网时的回退默认城市
+    latitude: "${WEATHER_LATITUDE:31.2304}"
+    longitude: "${WEATHER_LONGITUDE:121.4737}"
+    city-name: "${WEATHER_CITY_NAME:上海 · 浦东新区}"
+    cache-minutes: "${WEATHER_CACHE_MINUTES:10}"
+    # 按城市缓存条目上限，防止恶意 IP 撑爆内存（FR-WTH-004）
+    max-cities: "${WEATHER_MAX_CITIES:200}"
+    # IP → 坐标 双源并行主备（FR-WTH-004 v1.3.0）：主 ip-api，备 vore.top，总预算 3.5s
+    geo-api-url: "${IP_API_URL:http://ip-api.com/json/}"
+    geo-fallback-url: "${IP_FALLBACK_URL:https://api.vore.top/api/IPdata}"
+    geo-cache-hours: "${IP_GEO_CACHE_HOURS:24}"
+    geo-max-entries: "${IP_GEO_MAX_ENTRIES:2000}"
+  # NFR-SEC-003：注册接口同 IP 每分钟调用上限
+  rate-limit:
+    register-per-minute: "${REGISTER_RATE_LIMIT_PER_MINUTE:5}"
+
+logging:
+  level:
+    root: INFO
+    com.example.admin: INFO
+    # NFR-PRIV-001：DEBUG 级别会把含客户端 IP 的定位请求 URL 打进日志，故固定为 INFO
+    org.springframework.web.client: INFO

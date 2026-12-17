@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>登录页 · 移动端 390×844</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #06080e;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .frame {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    border-radius: 26px;
+    overflow: hidden;
+    transform-origin: center center;
+    box-shadow: 0 0 0 1px rgba(120, 170, 220, 0.25), 0 30px 70px rgba(0, 0, 0, 0.7);
+  }
+  .frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .size {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    z-index: 2;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(4, 10, 20, 0.55);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: #6b8199;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <span class="size">MOBILE 390 × 844</span>
+    <iframe src="./login.html" title="移动端登录页"></iframe>
+  </div>
+  <script>
+    (function () {
+      var frame = document.querySelector('.frame');
+      function fit() {
+        var s = Math.min(1, (window.innerWidth - 80) / 390, (window.innerHeight - 80) / 844);
+        frame.style.transform = 'scale(' + s + ')';
+      }
+      fit();
+      window.addEventListener('resize', fit);
+    })();
+  </script>
+</body>
+</html>

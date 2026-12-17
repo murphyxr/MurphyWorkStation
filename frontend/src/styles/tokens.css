@@ -1,0 +1,298 @@
+/**
+ * MWS-SPEC-001 · 附录 A 设计令牌（Design Tokens）
+ *
+ * 登录模块所有颜色 / 字号 / 圆角 / 控件尺寸 / 动效时长 MUST 通过本文件的
+ * CSS 变量引用（NFR-MAINT-001）。A.1 节未列出、但 `_deploy/design/login.html`
+ * 使用到的取样值，统一放在「A.4 扩展令牌」中，避免组件内出现裸色值。
+ *
+ * 注意：canvas 星场是 2D 绘图指令，无法读取 CSS 变量，其色值集中在
+ * composables/useStarfield.js 顶部的 STAR_PALETTE 常量里，与此文件一一对应。
+ */
+
+:root {
+  /* =========================================================
+   * 附录 A · 正式令牌
+   * ========================================================= */
+
+  /* 底色 */
+  --void: #03050b;
+  --deep: #060a16;
+
+  /* 主色 */
+  --cyan: #22d3ee;
+  --blue: #3b82f6;
+  --violet: #7c5cff;
+  --magenta: #b45cff;
+
+  /* 文本 */
+  --text: #e8f2ff;
+  --muted: #8095b0;
+
+  /* 容器 */
+  --card: rgba(10, 16, 30, 0.66);
+  --radius: 18px;
+  --radius-sm: 11px;
+  --radius-weather: 16px;
+  --radius-card-md: 16px;
+  --radius-strip: 12px;
+  --radius-icon: 14px;
+  --radius-corner: 6px;
+
+  /* 字体 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 缓动 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* =========================================================
+   * A.4 · 扩展令牌（自 login.html 取样，按语义分组）
+   * ========================================================= */
+
+  /* ---------- 背景层 · .space（FR-BGD-001 层 1） ---------- */
+  --space-glow-bottom: rgba(24, 74, 128, 0.2);
+  --space-glow-top: rgba(38, 66, 140, 0.1);
+  --space-glow-left: rgba(26, 88, 120, 0.08);
+  --space-deep-1: #04060d;
+  --space-deep-2: #05080f;
+  --space-deep-3: #020306;
+  --space-gradient: radial-gradient(1300px 900px at 50% 118%, var(--space-glow-bottom), transparent 62%),
+    radial-gradient(900px 700px at 84% 6%, var(--space-glow-top), transparent 66%),
+    radial-gradient(760px 560px at 8% 78%, var(--space-glow-left), transparent 68%),
+    linear-gradient(180deg, var(--space-deep-1) 0%, var(--space-deep-2) 52%, var(--space-deep-3) 100%);
+  /* 地平线雾光：归入层 1 的大气渐变，不单独占用层级 */
+  --horizon-glow: radial-gradient(ellipse at 50% 100%, rgba(70, 160, 240, 0.2),
+      rgba(30, 80, 160, 0.06) 45%, transparent 72%);
+
+  /* ---------- 背景层 · .milky 银河带（附录 B.2） ---------- */
+  --milky-main-gradient: linear-gradient(90deg,
+      transparent 0%,
+      rgba(120, 170, 230, 0.05) 18%,
+      rgba(170, 205, 255, 0.11) 42%,
+      rgba(200, 225, 255, 0.14) 52%,
+      rgba(140, 185, 245, 0.08) 68%,
+      transparent 100%);
+  --milky-core-gradient: linear-gradient(90deg,
+      transparent 0%,
+      rgba(190, 220, 255, 0.06) 25%,
+      rgba(225, 240, 255, 0.16) 50%,
+      rgba(190, 220, 255, 0.06) 75%,
+      transparent 100%);
+
+  /* ---------- 背景层 · .dust 尘埃云（附录 B.3） ---------- */
+  --dust-1-gradient: radial-gradient(circle at 50% 50%, rgba(40, 80, 170, 0.34), transparent 70%);
+  --dust-2-gradient: radial-gradient(circle at 50% 50%, rgba(22, 110, 130, 0.26), transparent 72%);
+
+  /* ---------- 背景层 · .cursor-glow 光标光晕（FR-BGD-004） ---------- */
+  --cursor-glow-gradient: radial-gradient(480px circle at var(--mx, 30%) var(--my, 35%),
+      rgba(124, 92, 255, 0.13),
+      rgba(34, 211, 238, 0.06) 42%,
+      transparent 68%);
+
+  /* ---------- HUD 角标 ---------- */
+  --hud-border: rgba(34, 211, 238, 0.32);
+
+  /* ---------- 卡片容器 ---------- */
+  --card-border: rgba(100, 150, 220, 0.22);
+  --card-shadow: 0 30px 80px rgba(2, 6, 18, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+    0 0 70px rgba(124, 92, 255, 0.08);
+  --scan-line: linear-gradient(90deg, transparent, rgba(124, 92, 255, 0.75), transparent);
+
+  /* ---------- 旋转环（.ring） ---------- */
+  --ring-outer: rgba(124, 92, 255, 0.14);
+  --ring-middle: rgba(34, 211, 238, 0.1);
+  --ring-inner: rgba(124, 92, 255, 0.08);
+  --ring-size: 640px;
+  --ring-offset: -320px;
+  --ring-inset-1: 46px;
+  --ring-inset-2: 96px;
+
+  /* ---------- 页签（CardTabs） ---------- */
+  --tabs-border: rgba(90, 130, 190, 0.16);
+  --tab-idle: #6b83a1;
+  --tab-hover: #9fb8d4;
+  --tab-active: #e8f4ff;
+  --tab-underline: linear-gradient(90deg, var(--cyan), var(--violet));
+  --tab-underline-glow: rgba(34, 211, 238, 0.55);
+
+  /* ---------- 卡片文案 ---------- */
+  --eyebrow: var(--cyan);
+  --label: #90a7c2;
+  --subtitle: var(--muted);
+  --foot: #5c7392;
+
+  /* ---------- 表单控件（附录 A.3 状态色） ---------- */
+  --control-bg: rgba(6, 12, 24, 0.78);
+  --control-bg-focus: rgba(8, 16, 32, 0.92);
+  --control-border: rgba(90, 130, 200, 0.25);
+  --control-border-hover: rgba(90, 130, 200, 0.45);
+  --control-border-focus: rgba(34, 211, 238, 0.75);
+  --control-border-disabled: rgba(90, 130, 200, 0.18);
+  --control-focus-ring: 0 0 0 3px rgba(34, 211, 238, 0.12), 0 0 22px rgba(124, 92, 255, 0.18);
+  --control-icon: #5f7d9e;
+  --control-placeholder: #4f657f;
+
+  /* ---------- 记住我 / 链接 ---------- */
+  --remember: #93a9c4;
+  --checkbox-border: rgba(110, 140, 200, 0.5);
+  --checkbox-checked-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+  --checkbox-check: #04121c;
+  --link: #6f88a6;
+  --hint: #8095b0;
+
+  /* ---------- 主按钮 / 次按钮 ---------- */
+  --btn-gradient: linear-gradient(100deg, var(--cyan), var(--blue));
+  --btn-text: #021018;
+  --btn-shadow: 0 12px 30px rgba(34, 211, 238, 0.25);
+  --btn-shadow-hover: 0 16px 38px rgba(34, 211, 238, 0.38);
+  --btn-disabled-opacity: 0.62;
+  --btn-shine: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  --ghost-border: rgba(110, 150, 210, 0.32);
+  --ghost-border-hover: rgba(34, 211, 238, 0.6);
+  --ghost-text: #b7cde4;
+  --ghost-text-hover: #e8f6ff;
+  --ghost-shadow-hover: 0 0 24px rgba(34, 211, 238, 0.15);
+
+  /* ---------- 状态色（附录 A.3） ---------- */
+  --error: #ff6b6b;
+  --ok: #34d399;
+  --alert-error-bg: rgba(255, 107, 107, 0.08);
+  --alert-error-border: rgba(255, 107, 107, 0.3);
+  --alert-error-text: #ffb3b3;
+  --alert-ok-bg: rgba(52, 211, 153, 0.08);
+  --alert-ok-border: rgba(52, 211, 153, 0.3);
+  --alert-ok-text: #9df0d0;
+
+  /* ---------- 品牌 ---------- */
+  --mark-gradient: linear-gradient(135deg, var(--cyan), var(--blue));
+  --mark-text: #041018;
+  --mark-shadow: 0 0 24px rgba(34, 211, 238, 0.45), inset 0 0 18px rgba(255, 255, 255, 0.35);
+  --hero-accent: linear-gradient(100deg, var(--cyan), var(--blue) 45%, var(--magenta));
+  --brand-sub: var(--muted);
+
+  /* ---------- 天气面板（FR-WTH-001） ---------- */
+  --weather-bg: linear-gradient(125deg, rgba(13, 22, 42, 0.78), rgba(7, 12, 24, 0.62));
+  --weather-border: rgba(96, 140, 210, 0.22);
+  --weather-shadow: 0 18px 44px rgba(2, 6, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --weather-glow-bar: linear-gradient(180deg, var(--cyan), rgba(34, 211, 238, 0));
+  --w-icon-text: #ffd58a;
+  --w-icon-bg: rgba(255, 193, 94, 0.08);
+  --w-icon-border: rgba(255, 193, 94, 0.18);
+  --w-icon-shadow: inset 0 0 22px rgba(255, 190, 90, 0.08);
+  --w-temp-gradient: linear-gradient(160deg, #ffffff, #9fd6f5);
+  --w-temp-unit: #7fa3c4;
+  --w-separator: linear-gradient(180deg, transparent, rgba(96, 156, 210, 0.35), transparent);
+  --w-condition: #dcebf9;
+  --w-city: #6f88a6;
+  --w-clock: #cfe4f7;
+  --w-date: #5f7a99;
+  --w-meta: #7d95b3;
+  --w-meta-key: #4e6a89;
+  --w-tip-border: rgba(90, 120, 190, 0.22);
+  --w-tip: #9db4cf;
+  --w-tip-strong: #cfe3f8;
+  --w-degraded: #5f7a99;
+
+  /* ---------- 移动端紧凑条（FR-RSP-001） ---------- */
+  --m-weather-bg: rgba(10, 18, 36, 0.62);
+  --m-weather-border: rgba(96, 140, 210, 0.2);
+  --m-weather-text: #93aac6;
+  --m-weather-time: #6f88a6;
+  --m-brand-text: var(--text);
+
+  /* =========================================================
+   * 附录 A.1 · 排版
+   * ========================================================= */
+  --fs-hero: clamp(30px, 3.5vw, 52px);
+  --fs-brand-en: 12px;
+  --fs-temp: 44px;
+  --fs-temp-unit: 15px;
+  --fs-condition: 15px;
+  --fs-city: 12px;
+  --fs-clock: 17px;
+  --fs-date: 11px;
+  --fs-metric: 12px;
+  --fs-tip: 12.5px;
+  --fs-tab: 15px;
+  --fs-eyebrow: 11px;
+  --fs-title: 22px;
+  --fs-title-md: 19px;
+  --fs-title-sm: 17px;
+  --fs-subtitle: 12.5px;
+  --fs-label: 12px;
+  --fs-input: 14px;
+  --fs-button: 15px;
+  --fs-foot: 11.5px;
+  --fs-error: 12px;
+  --fs-alert: 12.5px;
+  --fs-mobile-brand: 15px;
+  --fs-mobile-brand-sub: 10.5px;
+  --fs-mobile-weather: 12.5px;
+  --fs-mobile-temp: 15px;
+  --fs-mobile-time: 12px;
+  --fs-hud: 10px;
+  --fs-mark: 21px;
+  --fs-mark-mobile: 18px;
+
+  /* =========================================================
+   * 附录 A.2 · 控件尺寸
+   * ========================================================= */
+  --h-control: 46px;
+  --h-control-sm: 43px;
+  --h-btn: 48px;
+  --h-btn-sm: 46px;
+  --size-checkbox: 15px;
+  --radius-checkbox: 4px;
+  --size-mark: 46px;
+  --radius-mark: 13px;
+  --size-mark-mobile: 40px;
+  --radius-mark-mobile: 11px;
+
+  /* 卡片 / 天气面板尺寸（§6.3.2、§6.3.3） */
+  --card-width: min(430px, 100%);
+  --weather-width: min(520px, 100%);
+  --card-padding: 26px 34px 30px;
+  --card-padding-md: 24px 22px 22px;
+  --card-padding-sm: 20px 16px 18px;
+  --weather-padding: 18px 20px 16px;
+  --field-gap: 16px;
+  --field-gap-sm: 11px;
+
+  /* =========================================================
+   * §6.4 · 动效时长
+   * ========================================================= */
+  --dur-rise: 0.9s;
+  --dur-scan: 6s;
+  --dur-shine: 4.5s;
+  --dur-spin: 90s;
+  --dur-band: 38s;
+  --dur-band-core: 26s;
+  --dur-breathe: 22s;
+  --dur-drift-1: 74s;
+  --dur-drift-2: 92s;
+  --dur-pane: 0.32s;
+  --dur-fade: 0.2s;
+  --dur-button: 0.18s;
+  --dur-control: 0.25s;
+  --dur-tab: 0.22s;
+  --dur-glow: 0.5s;
+  --delay-rise-right: 0.12s;
+
+  /* =========================================================
+   * 层级（FR-BGD-001）
+   * ========================================================= */
+  --z-space: 0;
+  --z-canvas: 1;
+  --z-shell: 2;
+  --z-hud: 3;
+
+  /* =========================================================
+   * 间距刻度（原型取样，重复值统一在此）
+   * ========================================================= */
+  --sp-1: 4px; --sp-2: 6px; --sp-3: 8px; --sp-4: 10px;
+  --sp-5: 12px; --sp-6: 14px; --sp-7: 16px; --sp-8: 18px;
+  --sp-9: 20px; --sp-10: 22px; --sp-11: 24px; --sp-12: 26px;
+  --sp-13: 30px; --sp-14: 34px; --sp-15: 42px; --sp-16: 46px;
+}

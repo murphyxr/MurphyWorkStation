@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Murphy 的个人工作站 · 登录</title>
+<style>
+  :root {
+    --void: #03050b;
+    --deep: #060a16;
+    --cyan: #22d3ee;
+    --blue: #3b82f6;
+    --violet: #7c5cff;
+    --magenta: #b45cff;
+    --text: #e8f2ff;
+    --muted: #8095b0;
+    --card: rgba(10, 16, 30, 0.66);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; margin: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--void);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================= cosmic background ================= */
+  .space {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(1300px 900px at 50% 118%, rgba(24, 74, 128, 0.20), transparent 62%),
+      radial-gradient(900px 700px at 84% 6%, rgba(38, 66, 140, 0.10), transparent 66%),
+      radial-gradient(760px 560px at 8% 78%, rgba(26, 88, 120, 0.08), transparent 68%),
+      linear-gradient(180deg, #04060d 0%, #05080f 52%, #020306 100%);
+  }
+
+  /* milky way band: a soft diagonal haze, kept very low saturation */
+  .milky {
+    position: fixed;
+    z-index: 0;
+    pointer-events: none;
+    left: -25%;
+    right: -25%;
+    top: 46%;
+    height: 34vh;
+    transform: rotate(-17deg) translateY(-50%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(120, 170, 230, 0.05) 18%,
+      rgba(170, 205, 255, 0.11) 42%,
+      rgba(200, 225, 255, 0.14) 52%,
+      rgba(140, 185, 245, 0.08) 68%,
+      transparent 100%
+    );
+    filter: blur(34px);
+    animation: bandDrift 38s ease-in-out infinite alternate;
+  }
+
+  .milky.core {
+    top: 47%;
+    height: 9vh;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(190, 220, 255, 0.06) 25%,
+      rgba(225, 240, 255, 0.16) 50%,
+      rgba(190, 220, 255, 0.06) 75%,
+      transparent 100%
+    );
+    filter: blur(18px);
+    animation: bandDrift 26s ease-in-out infinite alternate-reverse;
+  }
+
+  @keyframes bandDrift {
+    from { transform: rotate(-17deg) translateY(-50%) translateX(-2.2%); }
+    to   { transform: rotate(-16deg) translateY(-50%) translateX(2.2%); }
+  }
+
+  /* cold, low-opacity dust clouds */
+  .dust {
+    position: fixed;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.5;
+    mix-blend-mode: screen;
+    animation: breathe 22s ease-in-out infinite;
+  }
+
+  .dust.d1 {
+    width: 44vw; height: 30vw;
+    left: 4vw; top: 6vh;
+    background: radial-gradient(circle at 50% 50%, rgba(40, 80, 170, 0.34), transparent 70%);
+    animation: drift1 74s ease-in-out infinite alternate;
+  }
+
+  .dust.d2 {
+    width: 38vw; height: 26vw;
+    right: -2vw; bottom: 8vh;
+    background: radial-gradient(circle at 50% 50%, rgba(22, 110, 130, 0.26), transparent 72%);
+    animation: drift2 92s ease-in-out infinite alternate;
+  }
+
+  /* gentle breathing so the sky never feels frozen */
+  @keyframes breathe {
+    0%, 100% { opacity: 0.42; }
+    50% { opacity: 0.62; }
+  }
+
+  @keyframes drift1 {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(3vw, 2vh, 0) scale(1.1); }
+  }
+
+  @keyframes drift2 {
+    from { transform: translate3d(0, 0, 0) scale(1.06); }
+    to { transform: translate3d(-4vw, -2vh, 0) scale(0.96); }
+  }
+
+  /* atmospheric haze at the horizon */
+  .horizon {
+    position: fixed;
+    left: -20%;
+    right: -20%;
+    bottom: -22vh;
+    height: 52vh;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: radial-gradient(ellipse at 50% 100%, rgba(70, 160, 240, 0.20), rgba(30, 80, 160, 0.06) 45%, transparent 72%);
+    filter: blur(6px);
+  }
+
+  .bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .cursor-glow {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+      480px circle at var(--mx, 30%) var(--my, 35%),
+      rgba(124, 92, 255, 0.13),
+      rgba(34, 211, 238, 0.06) 42%,
+      transparent 68%
+    );
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .cursor-glow.on { opacity: 1; }
+
+  /* HUD corners */
+  .hud { position: fixed; inset: 16px; z-index: 3; pointer-events: none; }
+
+  .hud span {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 1px solid rgba(34, 211, 238, 0.32);
+  }
+  .hud span:nth-child(1) { top: 0; left: 0; border-width: 1px 0 0 1px; }
+  .hud span:nth-child(2) { top: 0; right: 0; border-width: 1px 1px 0 0; }
+  .hud span:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+  .hud span:nth-child(4) { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+  /* ================= layout ================= */
+  .shell {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    align-items: center;
+    gap: 4vw;
+    padding: 0 clamp(24px, 6vw, 110px);
+    max-width: 1560px;
+    margin: 0 auto;
+  }
+
+  /* ---------- left ---------- */
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .brand-top { display: flex; align-items: center; gap: 14px; }
+
+  .mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 21px;
+    letter-spacing: 0.5px;
+    color: #041018;
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    box-shadow: 0 0 24px rgba(34, 211, 238, 0.45), inset 0 0 18px rgba(255, 255, 255, 0.35);
+  }
+
+  .mark-sub {
+    font-size: 12px;
+    letter-spacing: 0.32em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: clamp(30px, 3.5vw, 52px);
+    line-height: 1.14;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .brand h1 .accent {
+    background: linear-gradient(100deg, var(--cyan), var(--blue) 45%, var(--magenta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---------- weather ---------- */
+  .weather {
+    position: relative;
+    width: min(520px, 100%);
+    margin-top: 8px;
+    padding: 18px 20px 16px;
+    border-radius: 16px;
+    background: linear-gradient(125deg, rgba(13, 22, 42, 0.78), rgba(7, 12, 24, 0.62));
+    border: 1px solid rgba(96, 140, 210, 0.22);
+    backdrop-filter: blur(16px) saturate(120%);
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    box-shadow: 0 18px 44px rgba(2, 6, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    overflow: hidden;
+  }
+
+  .weather::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 18%;
+    bottom: 18%;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--cyan), rgba(34, 211, 238, 0));
+  }
+
+  .w-main { display: flex; align-items: center; gap: 16px; }
+
+  .w-icon {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    color: #ffd58a;
+    background: rgba(255, 193, 94, 0.08);
+    border: 1px solid rgba(255, 193, 94, 0.18);
+    box-shadow: inset 0 0 22px rgba(255, 190, 90, 0.08);
+  }
+
+  .w-temp {
+    display: flex;
+    align-items: flex-start;
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -1.5px;
+    background: linear-gradient(160deg, #ffffff, #9fd6f5);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .w-temp small {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0;
+    margin: 4px 0 0 3px;
+    -webkit-text-fill-color: #7fa3c4;
+    color: #7fa3c4;
+  }
+
+  .w-sep {
+    width: 1px;
+    height: 34px;
+    background: linear-gradient(180deg, transparent, rgba(96, 156, 210, 0.35), transparent);
+  }
+
+  .w-desc strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+    color: #dcebf9;
+    letter-spacing: 0.02em;
+  }
+
+  .w-desc span { font-size: 12px; color: #6f88a6; letter-spacing: 0.04em; }
+
+  .w-clock { margin-left: auto; text-align: right; line-height: 1.4; }
+
+  .w-clock b {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 17px;
+    font-weight: 500;
+    color: #cfe4f7;
+    letter-spacing: 0.04em;
+  }
+
+  .w-clock span { font-size: 11px; color: #5f7a99; letter-spacing: 0.06em; }
+
+  .w-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: #7d95b3;
+  }
+
+  .w-meta i { font-style: normal; color: #4e6a89; margin-right: 5px; }
+
+  .w-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 13px;
+    padding-top: 13px;
+    border-top: 1px dashed rgba(90, 120, 190, 0.22);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: #9db4cf;
+  }
+
+  .w-tip svg { flex: 0 0 auto; margin-top: 2px; color: var(--cyan); opacity: 0.8; }
+  .w-tip b { color: #cfe3f8; font-weight: 500; }
+
+  /* ---------- right card ---------- */
+  .panel {
+    position: relative;
+    justify-self: end;
+    width: min(430px, 100%);
+    animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  }
+
+  .ring {
+    position: absolute;
+    width: 640px;
+    height: 640px;
+    left: 50%;
+    top: 50%;
+    margin: -320px 0 0 -320px;
+    border-radius: 50%;
+    border: 1px dashed rgba(124, 92, 255, 0.14);
+    animation: spin 90s linear infinite;
+    pointer-events: none;
+  }
+
+  .ring::before,
+  .ring::after { content: ""; position: absolute; border-radius: 50%; }
+
+  .ring::before { inset: 46px; border: 1px solid rgba(34, 211, 238, 0.10); }
+  .ring::after { inset: 96px; border: 1px dashed rgba(124, 92, 255, 0.08); }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .card {
+    position: relative;
+    padding: 26px 34px 30px;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid rgba(100, 150, 220, 0.22);
+    backdrop-filter: blur(20px) saturate(130%);
+    -webkit-backdrop-filter: blur(20px) saturate(130%);
+    box-shadow:
+      0 30px 80px rgba(2, 6, 18, 0.72),
+      0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+      0 0 70px rgba(124, 92, 255, 0.08);
+    overflow: hidden;
+  }
+
+  .card::before,
+  .card::after {
+    content: "";
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-color: var(--cyan);
+    border-style: solid;
+    opacity: 0.6;
+  }
+  .card::before { top: 10px; left: 10px; border-width: 1px 0 0 1px; border-top-left-radius: 6px; }
+  .card::after { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; border-bottom-right-radius: 6px; }
+
+  .scan {
+    position: absolute;
+    left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124, 92, 255, 0.75), transparent);
+    animation: scan 6s linear infinite;
+    opacity: 0.6;
+  }
+
+  /* tabs */
+  .tabs {
+    display: flex;
+    gap: 26px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid rgba(90, 130, 190, 0.16);
+  }
+
+  .tab {
+    position: relative;
+    border: 0;
+    background: transparent;
+    padding: 0 0 12px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: #6b83a1;
+    cursor: pointer;
+    transition: color 0.22s;
+    font-family: inherit;
+  }
+
+  .tab:hover { color: #9fb8d4; }
+
+  .tab.is-active { color: #e8f4ff; }
+
+  .tab.is-active::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
+  }
+
+  /* Panes are absolutely stacked and the wrapper height is driven by JS, so the
+     card can morph smoothly between the two form heights instead of snapping. */
+  .panes {
+    position: relative;
+    overflow: hidden;
+    transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: height;
+  }
+
+  .pane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    /* a hidden pane must not contribute height, otherwise it overflows the
+       wrapper and Chrome paints a scrollbar on the card */
+    height: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .pane.is-active {
+    height: auto;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* single-column registration, slightly tighter than the login form */
+  .reg-form .field { margin-bottom: 11px; }
+  .reg-form .field label { margin-bottom: 6px; }
+  .reg-form .control { height: 43px; }
+  .reg-form .btn { height: 46px; }
+
+  #pane-register .card-head { margin-bottom: 16px; }
+  #pane-register .card-head h2 { margin: 8px 0 4px; }
+
+  .card-head { margin-bottom: 22px; }
+
+  .card-head .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    opacity: 0.8;
+  }
+
+  .card-head h2 {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .card-head .sub { font-size: 12.5px; color: var(--muted); }
+
+  /* fields */
+  .field { margin-bottom: 16px; }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: #90a7c2;
+    margin-bottom: 8px;
+  }
+
+  .control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 46px;
+    border-radius: 11px;
+    background: rgba(6, 12, 24, 0.78);
+    border: 1px solid rgba(90, 130, 200, 0.25);
+    transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+  }
+
+  .control:focus-within {
+    border-color: rgba(34, 211, 238, 0.75);
+    background: rgba(8, 16, 32, 0.92);
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12), 0 0 22px rgba(124, 92, 255, 0.18);
+  }
+
+  .control .ico {
+    width: 42px;
+    display: grid;
+    place-items: center;
+    color: #5f7d9e;
+    transition: color 0.25s;
+  }
+
+  .control:focus-within .ico { color: var(--cyan); }
+
+  .control input {
+    flex: 1;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    padding-right: 12px;
+    font-family: inherit;
+  }
+
+  .control input::placeholder { color: #4f657f; }
+
+  .eye {
+    border: 0;
+    background: transparent;
+    color: #5f7d9e;
+    cursor: pointer;
+    padding: 0 12px;
+    height: 100%;
+    display: grid;
+    place-items: center;
+  }
+
+  .eye:hover { color: var(--cyan); }
+
+  .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0 20px;
+    font-size: 12.5px;
+  }
+
+  .remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #93a9c4;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .remember input { display: none; }
+
+  .box {
+    width: 15px; height: 15px;
+    border-radius: 4px;
+    border: 1px solid rgba(110, 140, 200, 0.5);
+    display: grid;
+    place-items: center;
+    transition: all 0.2s;
+  }
+
+  .remember input:checked + .box {
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    border-color: transparent;
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+  }
+
+  .box svg { opacity: 0; transition: opacity 0.15s; }
+  .remember input:checked + .box svg { opacity: 1; }
+
+  .link { color: #6f88a6; text-decoration: none; transition: color 0.2s; }
+  .link:hover { color: var(--cyan); }
+
+  .btn {
+    position: relative;
+    width: 100%;
+    height: 48px;
+    border: 0;
+    border-radius: 11px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: #021018;
+    background: linear-gradient(100deg, var(--cyan), var(--blue));
+    box-shadow: 0 12px 30px rgba(34, 211, 238, 0.25);
+    transition: transform 0.18s, box-shadow 0.25s, filter 0.25s;
+    overflow: hidden;
+    font-family: inherit;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 38px rgba(34, 211, 238, 0.38);
+    filter: brightness(1.06);
+  }
+
+  .btn:active { transform: translateY(0); }
+
+  .btn::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -60%;
+    width: 40%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+    transform: skewX(-18deg);
+    animation: shine 4.5s ease-in-out infinite;
+  }
+
+  .btn.ghost {
+    margin-top: 10px;
+    background: transparent;
+    border: 1px solid rgba(110, 150, 210, 0.32);
+    color: #b7cde4;
+    box-shadow: none;
+  }
+
+  .btn.ghost::after { display: none; }
+
+  .btn.ghost:hover {
+    border-color: rgba(34, 211, 238, 0.6);
+    color: #e8f6ff;
+    box-shadow: 0 0 24px rgba(34, 211, 238, 0.15);
+  }
+
+  .card-foot {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #5c7392;
+    letter-spacing: 0.04em;
+  }
+
+  .card-foot .secure { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* mobile-only bits */
+  .m-brand { display: none; }
+  .m-weather { display: none; }
+
+  /* ---------- animations ---------- */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scan {
+    0% { top: 0; opacity: 0; }
+    12% { opacity: 0.7; }
+    88% { opacity: 0.7; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  @keyframes shine {
+    0%, 55% { left: -60%; }
+    100% { left: 130%; }
+  }
+
+  /* ================= responsive ================= */
+  @media (max-width: 980px) {
+    .hud, .ring { display: none; }
+
+    .shell {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      padding: 24px 20px;
+      gap: 0;
+      max-width: 520px;
+    }
+
+    .brand { display: none; }
+
+    .panel { justify-self: center; width: 100%; }
+
+    .m-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .m-brand .mark { width: 40px; height: 40px; font-size: 18px; border-radius: 11px; }
+    .m-brand .txt { line-height: 1.35; }
+    .m-brand .txt b { display: block; font-size: 15px; letter-spacing: 0.08em; }
+    .m-brand .txt span { font-size: 10.5px; letter-spacing: 0.26em; color: var(--muted); }
+
+    .m-weather {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(10, 18, 36, 0.62);
+      border: 1px solid rgba(96, 140, 210, 0.2);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 12.5px;
+      color: #93aac6;
+    }
+
+    .m-weather svg { color: #ffd58a; flex: 0 0 auto; }
+
+    .m-weather b { font-size: 15px; font-weight: 600; color: #dcebf9; }
+
+    .m-weather .m-time {
+      margin-left: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #6f88a6;
+      letter-spacing: 0.04em;
+    }
+
+    .card { padding: 24px 22px 22px; border-radius: 16px; }
+    .card-head h2 { font-size: 19px; }
+
+    body { overflow-y: auto; }
+  }
+
+  @media (max-width: 380px) {
+    .card { padding: 20px 16px 18px; }
+    .card-head h2 { font-size: 17px; }
+    .row-between { font-size: 11.5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scan, .btn::after, .nebula, .ring { animation: none; }
+    .brand, .panel, .pane.is-active { animation: none; }
+  }
+
+  /* very short windows: let the page scroll instead of squeezing the card */
+  @media (max-height: 780px) and (min-width: 981px) {
+    body { overflow-y: auto; }
+    .shell { padding-top: 28px; padding-bottom: 28px; height: auto; min-height: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="space"></div>
+  <div class="dust d1"></div>
+  <div class="dust d2"></div>
+  <div class="milky"></div>
+  <div class="milky core"></div>
+  <div class="horizon"></div>
+  <canvas class="bg-canvas" id="stars"></canvas>
+  <div class="cursor-glow" id="glow" aria-hidden="true"></div>
+
+  <div class="hud" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <main class="shell">
+    <!-- 左侧：品牌 + 天气 -->
+    <section class="brand">
+      <div class="brand-top">
+        <div class="mark">M</div>
+        <div class="mark-sub">Murphy Workstation</div>
+      </div>
+
+      <h1>
+        Murphy 的<br />
+        <span class="accent">个人工作站</span>
+      </h1>
+
+      <div class="weather">
+        <div class="w-main">
+          <div class="w-icon" id="wIcon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="4.2"/>
+              <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/>
+            </svg>
+          </div>
+
+          <div class="w-temp"><span id="wTemp">18</span><small>°C</small></div>
+
+          <div class="w-sep"></div>
+
+          <div class="w-desc">
+            <strong id="wText">晴</strong>
+            <span id="wCity">上海 · 浦东新区</span>
+          </div>
+
+          <div class="w-clock">
+            <b id="wTime">--:--</b>
+            <span id="wDate">--</span>
+          </div>
+        </div>
+
+        <div class="w-meta">
+          <span><i>最高</i>21°</span>
+          <span><i>最低</i>13°</span>
+          <span><i>体感</i>16°</span>
+          <span><i>湿度</i>56%</span>
+          <span><i>空气</i>优</span>
+        </div>
+
+        <div class="w-tip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 3.5a4 4 0 0 1 4 4v6.2l1.6 2.6a1 1 0 0 1-.9 1.5H7.3a1 1 0 0 1-.9-1.5L8 13.7V7.5a4 4 0 0 1 4-4Z"/>
+            <path d="M10 21h4"/>
+          </svg>
+          <span><b>穿衣建议</b>　薄外套或长袖衬衫，早晚温差较大，建议随身带一件针织衫。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧：登录 / 注册 -->
+    <section class="panel">
+      <div class="ring" aria-hidden="true"></div>
+
+      <div class="m-brand">
+        <div class="mark">M</div>
+        <div class="txt">
+          <b>Murphy 工作站</b>
+          <span>MURPHY WORKSTATION</span>
+        </div>
+      </div>
+
+      <div class="m-weather">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/>
+        </svg>
+        <b>18°</b>
+        <span>晴</span>
+        <span>·</span>
+        <span>上海 浦东</span>
+        <span class="m-time" id="mTime">--:--</span>
+      </div>
+
+      <div class="card">
+        <div class="scan"></div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab is-active" type="button" data-tab="login" role="tab" aria-selected="true">登录</button>
+          <button class="tab" type="button" data-tab="register" role="tab" aria-selected="false">注册</button>
+        </div>
+
+        <div class="panes">
+
+        <!-- 登录 -->
+        <div class="pane is-active" id="pane-login">
+          <div class="card-head">
+            <div class="eyebrow">Secure Access</div>
+            <h2>欢迎回来</h2>
+            <div class="sub">请使用你的工作站账号登录</div>
+          </div>
+
+          <form onsubmit="event.preventDefault();">
+            <div class="field">
+              <label for="u">账号</label>
+              <div class="control">
+                <span class="ico">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="8" r="3.6"/>
+                    <path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/>
+                  </svg>
+                </span>
+                <input id="u" type="text" placeholder="请输入用户名" autocomplete="username" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="p">密码</label>
+              <div class="control">
+                <span class="ico">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="10" width="16" height="10" rx="2.4"/>
+                    <path d="M8 10V7.4a4 4 0 0 1 8 0V10"/>
+                  </svg>
+                </span>
+                <input id="p" type="password" placeholder="请输入密码" autocomplete="current-password" />
+                <button class="eye" type="button" aria-label="显示密码">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/>
+                    <circle cx="12" cy="12" r="2.8"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="row-between">
+              <label class="remember">
+                <input type="checkbox" />
+                <span class="box">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#04121c" stroke-width="4">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                </span>
+                记住登录状态
+              </label>
+              <a class="link" href="#">忘记密码？</a>
+            </div>
+
+            <button class="btn" type="submit">登 录</button>
+          </form>
+        </div>
+
+        <!-- 注册 -->
+        <div class="pane" id="pane-register">
+          <div class="card-head">
+            <div class="eyebrow">Create Account</div>
+            <h2>创建工作账号</h2>
+            <div class="sub">填写基本信息，邀请码由管理员发放</div>
+          </div>
+
+          <form class="reg-form" onsubmit="event.preventDefault();">
+            <div class="field">
+              <label for="ru">用户名</label>
+              <div class="control">
+                <span class="ico">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="8" r="3.6"/>
+                    <path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/>
+                  </svg>
+                </span>
+                <input id="ru" type="text" placeholder="3-50 个字符" autocomplete="username" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="re">邮箱</label>
+              <div class="control">
+                <span class="ico">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3" y="5.5" width="18" height="13" rx="2.4"/>
+                    <path d="M3.8 7l8.2 6 8.2-6"/>
+                  </svg>
+                </span>
+                <input id="re" type="email" placeholder="name@example.com" autocomplete="email" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rc">邀请码</label>
+              <div class="control">
+                <span class="ico">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="8.2" cy="8.2" r="3.6"/>
+                    <path d="M10.9 10.9 20 20M17 17l1.8-1.8M14.2 14.2l1.8-1.8"/>
+                  </svg>
+                </span>
+                <input id="rc" type="text" placeholder="请输入管理员发放的邀请码" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rp">密码</label>
+              <div class="control">
+                <span class="ico">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="4" y="10" width="16" height="10" rx="2.4"/>
+                    <path d="M8 10V7.4a4 4 0 0 1 8 0V10"/>
+                  </svg>
+                </span>
+                <input id="rp" type="password" placeholder="至少 6 位" autocomplete="new-password" />
+                <button class="eye" type="button" aria-label="显示密码">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/>
+                    <circle cx="12" cy="12" r="2.8"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rp2">确认密码</label>
+              <div class="control">
+                <span class="ico">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M20 6.5 9.5 17 4 11.8"/>
+                  </svg>
+                </span>
+                <input id="rp2" type="password" placeholder="再次输入密码" autocomplete="new-password" />
+              </div>
+            </div>
+
+            <button class="btn" type="submit" style="margin-top: 4px;">创 建 账 号</button>
+
+            <button class="btn ghost" type="button" data-tab="login">已有账号？去登录</button>
+          </form>
+        </div>
+
+        </div><!-- /.panes -->
+
+        <div class="card-foot">
+          <span class="secure">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="10" width="16" height="10" rx="2"/>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+            </svg>
+            TLS 安全通道
+          </span>
+          <span>© 2026 Murphy Station</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+  (function () {
+    'use strict';
+
+    /* ---------------- tabs ---------------- */
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-tab]'));
+    var panes = {
+      login: document.getElementById('pane-login'),
+      register: document.getElementById('pane-register')
+    };
+    var panesEl = document.querySelector('.panes');
+
+    function syncHeight() {
+      if (!panesEl) return;
+      var active = panesEl.querySelector('.pane.is-active');
+      if (!active) return;
+      panesEl.style.height = active.offsetHeight + 'px';
+    }
+
+    function activate(name) {
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-tab') === name;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      Object.keys(panes).forEach(function (k) {
+        panes[k].classList.toggle('is-active', k === name);
+      });
+      // let the new pane paint once, then morph the wrapper to its height
+      requestAnimationFrame(syncHeight);
+    }
+
+    window.addEventListener('load', syncHeight);
+    window.addEventListener('resize', syncHeight);
+    syncHeight();
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-tab]');
+      if (!btn) return;
+      var name = btn.getAttribute('data-tab');
+      if (panes[name]) {
+        e.preventDefault();
+        activate(name);
+      }
+    });
+
+    /* ---------------- clock ---------------- */
+    var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    var elTime = document.getElementById('wTime');
+    var elDate = document.getElementById('wDate');
+    var elTimeM = document.getElementById('mTime');
+
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+    function tickClock() {
+      var d = new Date();
+      var hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+      if (elTime) elTime.textContent = hm;
+      if (elDate) elDate.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEK[d.getDay()];
+      if (elTimeM) elTimeM.textContent = hm;
+    }
+
+    tickClock();
+    setInterval(tickClock, 20000);
+
+    /* ---------------- starfield ---------------- */
+    var canvas = document.getElementById('stars');
+    var ctx = canvas.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 0, H = 0;
+    var stars = [];
+    var shooting = [];
+    var pointer = { x: -9999, y: -9999, active: false };
+    var glowEl = document.getElementById('glow');
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resize() {
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildStars();
+    }
+
+    function buildStars() {
+      var count = Math.min(Math.round((W * H) / 6200), 480);
+      stars = [];
+      for (var i = 0; i < count; i++) {
+        var depth = Math.pow(Math.random(), 1.8);
+        var x = Math.random() * W;
+        var y;
+
+        if (Math.random() < 0.58) {
+          // cluster inside the diagonal milky-way band
+          var bandY = H * 0.46 - (x / W - 0.5) * H * 0.34;
+          var gauss = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+          y = bandY + gauss * H * 0.075;
+        } else {
+          y = Math.random() * H;
+        }
+
+        var roll = Math.random();
+        var hue = roll < 0.72 ? 'rgba(255,255,255,'
+                : roll < 0.93 ? 'rgba(186,212,255,'
+                : 'rgba(255,232,214,';
+
+        stars.push({
+          x: x,
+          y: y,
+          depth: depth,
+          r: 0.3 + depth * 1.35,
+          base: 0.18 + depth * 0.5,
+          tw: Math.random() * Math.PI * 2,
+          tws: 0.6 + Math.random() * 1.4,
+          hue: hue,
+          // a few bright ones get a cross-shaped flare
+          spark: Math.random() < 0.022
+        });
+      }
+    }
+
+    function spawnShooting() {
+      var fromLeft = Math.random() < 0.5;
+      shooting.push({
+        x: fromLeft ? Math.random() * W * 0.5 : W * (0.5 + Math.random() * 0.5),
+        y: Math.random() * H * 0.5,
+        vx: (fromLeft ? 1 : -1) * (5 + Math.random() * 3),
+        vy: 1.6 + Math.random() * 1.4,
+        life: 0,
+        max: 70 + Math.random() * 40
+      });
+    }
+
+    /* ---------------- pointer ---------------- */
+    function onMove(e) {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+      document.documentElement.style.setProperty('--mx', pointer.x + 'px');
+      document.documentElement.style.setProperty('--my', pointer.y + 'px');
+      if (glowEl) glowEl.classList.add('on');
+    }
+
+    function onLeave() {
+      pointer.active = false;
+      pointer.x = -9999;
+      pointer.y = -9999;
+      if (glowEl) glowEl.classList.remove('on');
+    }
+
+    window.addEventListener('mousemove', onMove, { passive: true });
+    window.addEventListener('mouseleave', onLeave);
+    window.addEventListener('touchmove', function (e) {
+      var t = e.touches[0];
+      if (t) onMove({ clientX: t.clientX, clientY: t.clientY });
+    }, { passive: true });
+
+    /* ---------------- render ---------------- */
+    var t = 0;
+
+    function frame() {
+      t += 0.016;
+      ctx.clearRect(0, 0, W, H);
+
+      // stars
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+
+        // parallax offset driven by pointer, stronger for near stars
+        var ox = 0, oy = 0;
+        if (pointer.active) {
+          ox = (pointer.x / W - 0.5) * -26 * s.depth;
+          oy = (pointer.y / H - 0.5) * -18 * s.depth;
+        }
+
+        var x = s.x + ox;
+        var y = s.y + oy;
+
+        var twinkle = reduceMotion ? 1 : 0.65 + 0.35 * Math.sin(t * s.tws + s.tw);
+        var alpha = s.base * twinkle;
+
+        // stars brighten near the pointer
+        if (pointer.active) {
+          var dx = x - pointer.x, dy = y - pointer.y;
+          var d2 = dx * dx + dy * dy;
+          if (d2 < 26000) {
+            alpha = Math.min(1, alpha + (1 - d2 / 26000) * 0.5);
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(x, y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.hue + alpha.toFixed(3) + ')';
+        ctx.fill();
+
+        // cross flare for the few brightest stars
+        if (s.spark) {
+          var len = 5 + s.depth * 9;
+          var flare = ctx.createLinearGradient(x - len, y, x + len, y);
+          flare.addColorStop(0, 'rgba(190, 225, 255, 0)');
+          flare.addColorStop(0.5, 'rgba(220, 240, 255, ' + (alpha * 0.55).toFixed(3) + ')');
+          flare.addColorStop(1, 'rgba(190, 225, 255, 0)');
+          ctx.strokeStyle = flare;
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(x - len, y);
+          ctx.lineTo(x + len, y);
+          ctx.moveTo(x, y - len * 0.8);
+          ctx.lineTo(x, y + len * 0.8);
+          ctx.stroke();
+        }
+      }
+
+      // shooting stars
+      if (!reduceMotion) {
+        if (Math.random() < 0.009 && shooting.length < 3) spawnShooting();
+
+        for (var k = shooting.length - 1; k >= 0; k--) {
+          var m = shooting[k];
+          m.x += m.vx;
+          m.y += m.vy;
+          m.life++;
+
+          var fade = 1 - m.life / m.max;
+          if (fade <= 0) { shooting.splice(k, 1); continue; }
+
+          var g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 9, m.y - m.vy * 9);
+          g.addColorStop(0, 'rgba(200, 235, 255, ' + (0.85 * fade) + ')');
+          g.addColorStop(1, 'rgba(140, 200, 255, 0)');
+
+          ctx.beginPath();
+          ctx.strokeStyle = g;
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = 'round';
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - m.vx * 9, m.y - m.vy * 9);
+          ctx.stroke();
+
+          // bright head
+          var head = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 9);
+          head.addColorStop(0, 'rgba(255,255,255,' + (0.9 * fade).toFixed(3) + ')');
+          head.addColorStop(1, 'rgba(150, 210, 255, 0)');
+          ctx.beginPath();
+          ctx.fillStyle = head;
+          ctx.arc(m.x, m.y, 9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('resize', resize);
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () { resize(); }).observe(canvas);
+    }
+
+    requestAnimationFrame(resize);
+    setTimeout(resize, 120);
+
+    if (!reduceMotion) {
+      requestAnimationFrame(frame);
+    } else {
+      // draw one static frame so the sky is not empty
+      setTimeout(function () {
+        ctx.clearRect(0, 0, W, H);
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.hue + s.base.toFixed(3) + ')';
+          ctx.fill();
+        }
+      }, 200);
+    }
+  })();
+</script>
+</body>
+</html>
