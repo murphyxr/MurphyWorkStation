@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>我的档案 · 设计预览</title>
+<link rel="stylesheet" href="./console-theme.css" />
+<style>
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 28px 24px; }
+  .head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+  .head-row h1 { margin: 8px 0 5px; font-size: 27px; font-weight: 600; letter-spacing: .5px; }
+  .head-row p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .head-row p b { color: #cfe1f6; font-weight: 500; }
+  .profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
+  .profile-card { padding: 18px 24px 16px; }
+  .field { margin-bottom: 12px; }
+  .field-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .field-head label { font-size: 12.5px; color: var(--label); }
+  .field-head .opt { font-size: 10px; color: var(--subtle); border: 1px solid rgba(100,150,220,.2); border-radius: 5px; padding: 1px 5px; }
+  .field-head .hint { margin-left: auto; font-size: 10.5px; color: var(--subtle); }
+  .form-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+
+  .side-col { display: flex; flex-direction: column; gap: 14px; }
+  .upload-card { padding: 17px 18px 16px; }
+  .u-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .u-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .u-head .pill { font-size: 10px; }
+  .u-sub { margin: 5px 0 11px; font-size: 11px; color: var(--subtle); }
+  .file-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 15px 10px; border-radius: 13px; border: 1px dashed rgba(100,150,220,.3); background: rgba(8,14,28,.32); text-align: center; }
+  .file-drop .up-ico { color: var(--cyan); margin-bottom: 2px; }
+  .file-drop b { font-size: 12.5px; font-weight: 500; color: #cfe1f6; }
+  .file-drop small { font-size: 10.5px; color: var(--subtle); }
+
+  .file-list { margin-top: 11px; display: flex; flex-direction: column; gap: 8px; }
+  .file-item { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid var(--border-soft); border-radius: 11px; background: rgba(8,14,28,.35); }
+  .file-ico { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 8px; font-family: var(--font-mono); font-size: 8.5px; font-weight: 600; letter-spacing: .03em; color: var(--cyan); background: rgba(34,211,238,.08); border: 1px solid rgba(34,211,238,.22); }
+  .file-ico.doc { color: #c4b5fd; background: rgba(124,92,255,.1); border-color: rgba(124,92,255,.25); }
+  .file-body { flex: 1; min-width: 0; }
+  .file-name { font-size: 12.5px; color: #d6e6f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-meta { margin-top: 2px; font-size: 10.5px; color: var(--subtle); }
+  .file-meta i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--ok); margin-right: 5px; }
+  .file-actions { display: flex; gap: 2px; flex: 0 0 auto; }
+  .file-actions button { border: 0; background: transparent; color: var(--cyan); font-family: inherit; font-size: 11px; cursor: pointer; padding: 2px 4px; }
+  .file-actions button:hover { color: #c9f7ff; text-decoration: underline; }
+  .file-actions button.danger { color: #ff9a9a; }
+
+  .pv { margin-top: 10px; padding: 9px 11px; border-radius: 11px; border: 1px solid var(--border-soft); background: rgba(8,14,28,.3); }
+  .pv-h { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--label); margin-bottom: 4px; }
+  .pv-h span { color: var(--subtle); }
+  .pv p { margin: 0; font-size: 11px; line-height: 1.65; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+  .privacy { padding: 11px 13px; border-radius: 11px; border: 1px solid rgba(251,191,36,.18); background: rgba(251,191,36,.04); font-size: 11px; line-height: 1.65; color: #a79a78; }
+  .privacy b { color: #d8c79b; font-weight: 500; }
+  .privacy + .privacy { margin-top: 0; }
+  .side-link { text-align: center; font-size: 12px; }
+  .side-link a { color: var(--cyan); text-decoration: none; }
+  .side-link a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <canvas id="stars"></canvas>
+  <header class="top">
+    <a class="brand" href="#">
+      <span class="mark">M</span>
+      <span><span class="brand-name">Murphy 工作站</span><span class="brand-sub">MURPHY WORKSTATION</span></span>
+    </a>
+    <div class="top-right">
+      <a class="gear-btn" href="#" title="设置" aria-label="设置">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.5 15a1.7 1.7 0 0 0-1.56-1.03H2.9a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.5 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.5a1.7 1.7 0 0 0 1.03-1.56V2.9a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.5 8.9a1.7 1.7 0 0 0 1.56 1.03h.09a2 2 0 1 0 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>
+      </a>
+      <div class="user-chip"><span class="avatar">工</span><span class="user-name">工作站管理员</span><span class="role-tag">ADMIN</span></div>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <div class="eyebrow">MY PROFILE · OPTIONAL</div>
+          <h1>我的档案</h1>
+          <p>选填。让 AI 在推演时更懂你的处境——<b>不填，也能完整使用平行人生选择器。</b></p>
+        </div>
+        <button class="btn sm">去用选择器 →</button>
+      </div>
+
+      <div class="profile-grid">
+        <!-- 左：文字档案 -->
+        <div class="card profile-card">
+          <div class="field">
+            <div class="field-head"><label>一句话介绍</label><span class="opt">选填</span></div>
+            <input class="input" value="33 岁，互联网产品经理，正在认真想下一步。" />
+          </div>
+          <div class="field">
+            <div class="field-head"><label>关于我</label><span class="opt">选填</span><span class="hint">写下你觉得和这次选择有关的经历</span></div>
+            <textarea class="input" rows="2" style="height:76px">在一家互联网公司做了四年 B 端产品，擅长把复杂流程理清楚。最近开始怀疑，稳定的工作是不是我想要的。</textarea>
+          </div>
+          <div class="field">
+            <div class="field-head"><label>当前身份</label><span class="opt">选填</span></div>
+            <div class="chips"><span class="chip">学生</span><span class="chip active">在职</span><span class="chip">创业</span><span class="chip">自由职业</span><span class="chip">其他</span></div>
+          </div>
+          <div class="field">
+            <div class="field-head"><label>我的优势与技能</label><span class="opt">选填</span></div>
+            <textarea class="input" rows="2" style="height:56px">需求分析、跨团队沟通；能独立把 0 到 1 的产品从想法变成上线。</textarea>
+          </div>
+          <div class="field">
+            <div class="field-head"><label>现实约束</label><span class="opt">选填</span><span class="hint">钱、时间、家庭、地域……</span></div>
+            <textarea class="input" rows="2" style="height:56px">有房贷，孩子两岁；能接受收入短期下降，但希望三年内回到原来的水平。</textarea>
+          </div>
+          <div class="field" style="margin-bottom: 8px;">
+            <div class="field-head"><label>我看重的</label><span class="opt">多选</span></div>
+            <div class="chips"><span class="chip active">稳定</span><span class="chip active">成长</span><span class="chip">自由</span><span class="chip">关系</span><span class="chip">收入</span><span class="chip">健康</span><span class="chip">意义</span></div>
+          </div>
+          <div class="form-foot">
+            <span class="muted-note">所有字段均为选填 · 可随时修改或清空</span>
+            <div style="display:flex; gap:8px;"><button class="btn sm">清空</button><button class="btn primary sm">保存档案</button></div>
+          </div>
+        </div>
+
+        <!-- 右：简历上传 -->
+        <div class="side-col">
+          <div class="card upload-card">
+            <div class="u-head"><h3>简历 / 简介文件</h3><span class="pill">选填</span></div>
+            <p class="u-sub">PDF / DOCX / TXT / MD · 单个 ≤ 5MB · 最多 3 份</p>
+
+            <div class="file-drop">
+              <span class="up-ico">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              </span>
+              <b>把文件拖到这里，或点击上传</b>
+              <small>也可以只填写左边的文字档案</small>
+            </div>
+
+            <div class="file-list">
+              <div class="file-item">
+                <span class="file-ico">PDF</span>
+                <div class="file-body">
+                  <div class="file-name">我的简历.pdf</div>
+                  <div class="file-meta"><i></i>PDF · 2.4 MB · 12,480 字 · 已解析</div>
+                </div>
+                <div class="file-actions"><button>查看文本</button><button class="danger">删除</button></div>
+              </div>
+              <div class="file-item">
+                <span class="file-ico doc">DOCX</span>
+                <div class="file-body">
+                  <div class="file-name">个人简介.docx</div>
+                  <div class="file-meta"><i></i>DOCX · 86 KB · 1,260 字 · 已解析</div>
+                </div>
+                <div class="file-actions"><button>查看文本</button><button class="danger">删除</button></div>
+              </div>
+            </div>
+
+            <div class="pv">
+              <div class="pv-h">提取文本预览 <span>节选</span></div>
+              <p>33 岁 · 产品经理 · 8 年 B 端产品经验。主导过三次从 0 到 1 的产品搭建，擅长需求分析与跨团队协作……</p>
+            </div>
+          </div>
+
+          <div class="privacy">
+            <b>关于隐私：</b>档案与简历只用于生成推演，会作为上下文发送给你配置的大模型服务；建议抹去身份证号等敏感信息。原文件不保留，只保存解析后的文本。
+          </div>
+
+          <div class="side-link"><a href="./life.html">← 回到平行人生选择器</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="./console-theme.js"></script>
+</body>
+</html>

@@ -7,6 +7,8 @@ import router from './router'
 import './styles.css'
 import './styles/tokens.css'
 import './styles/login-ui.css'
+import './styles/console-ui.css'
+import './styles/life-ui.css'
 
 const app = createApp(App)
 app.use(ElementPlus, { locale: zhCn })

@@ -1,0 +1,67 @@
+{
+  "title": "平行人生选择器",
+  "pages": [
+    { "id": "mobile", "name": "移动端" },
+    { "id": "input", "name": "写下岔路" },
+    { "id": "result", "name": "三条路线" },
+    { "id": "detail", "name": "路线详情" }
+  ],
+  "frames": [
+    {
+      "id": "life-input",
+      "title": "写下岔路",
+      "file": "input.html",
+      "width": 1440,
+      "height": 900,
+      "page": "input"
+    },
+    {
+      "id": "life-result",
+      "title": "三条路线",
+      "file": "result.html",
+      "width": 1440,
+      "height": 900,
+      "page": "result"
+    },
+    {
+      "id": "life-detail",
+      "title": "路线详情",
+      "file": "detail.html",
+      "width": 1440,
+      "height": 1000,
+      "page": "detail"
+    },
+    {
+      "id": "life-input-mobile",
+      "title": "写下岔路 手机",
+      "file": "input-mobile.html",
+      "width": 390,
+      "height": 844,
+      "page": "mobile"
+    },
+    {
+      "id": "life-result-mobile",
+      "title": "三条路线 手机",
+      "file": "result-mobile.html",
+      "width": 390,
+      "height": 844,
+      "page": "mobile"
+    },
+    {
+      "id": "life-detail-mobile",
+      "title": "路线详情 手机",
+      "file": "detail-mobile.html",
+      "width": 390,
+      "height": 844,
+      "page": "mobile"
+    }
+  ],
+  "order": [
+    "life-input-mobile",
+    "life-result-mobile",
+    "life-detail-mobile",
+    "life-input",
+    "life-result",
+    "life-detail"
+  ]
+}

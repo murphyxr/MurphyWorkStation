@@ -10,6 +10,11 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import javax.validation.ConstraintViolationException;
 
@@ -42,9 +47,34 @@ public class GlobalExceptionHandler {
         return ApiResponse.fail(400, "请求格式不正确", ErrorCode.VALIDATION_ERROR);
     }
 
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ApiResponse<Void> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        return ApiResponse.fail(400, "参数格式不正确", ErrorCode.VALIDATION_ERROR);
+    }
+
+    @ExceptionHandler({MissingServletRequestParameterException.class,
+            MissingServletRequestPartException.class})
+    public ApiResponse<Void> handleMissingParam(Exception e) {
+        return ApiResponse.fail(400, "缺少必需参数", ErrorCode.VALIDATION_ERROR);
+    }
+
+    /** 补充材料超限（单文件 >5MB 或请求体超限）：按 ATTACHMENT_INVALID 处理，不抛 500。 */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ApiResponse<Void> handleUploadSize(MaxUploadSizeExceededException e) {
+        return ApiResponse.fail(400, "上传文件超出大小限制（单个文件不能超过 5MB）",
+                ErrorCode.ATTACHMENT_INVALID);
+    }
+
+    /** multipart 解析失败（损坏的请求体等）。 */
+    @ExceptionHandler(MultipartException.class)
+    public ApiResponse<Void> handleMultipart(MultipartException e) {
+        return ApiResponse.fail(400, "无法解析上传内容", ErrorCode.ATTACHMENT_INVALID);
+    }
+
     @ExceptionHandler(DuplicateKeyException.class)
     public ApiResponse<Void> handleDuplicateKey(DuplicateKeyException e) {
-        log.warn("duplicate key: {}", e.getMessage());
+        // NFR-SEC-003：异常 message 含重复的键值（如邀请码/用户名），写日志前把单引号内的值脱敏
+        log.warn("duplicate key: {}", String.valueOf(e.getMessage()).replaceAll("'[^']*'", "'***'"));
         return ApiResponse.fail(400, "数据已存在，请勿重复提交", ErrorCode.VALIDATION_ERROR);
     }
 

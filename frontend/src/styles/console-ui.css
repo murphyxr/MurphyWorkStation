@@ -1,0 +1,1426 @@
+/**
+ * MWS-SPEC-002 · 管理端深空主题（工作台 / 设置页 / 用户管理 / 邀请码管理）
+ *
+ * 约束：
+ *  - 所有选择器都限定在 `.mws-console`（页面内）或 teleport 专属类
+ *    （`.mws-theme` / `.mws-dialog` / `.mws-msgbox` / `.mws-message` / `.mws-popper`）之下，
+ *    不写裸 body / .el-* 全局规则，保证不污染登录页（登录页使用 body.mws-login-active）。
+ *  - 颜色 / 字号 / 圆角全部引用 styles/tokens.css 的变量（NFR-UI-001）。
+ *  - 组件内仍使用 Element Plus 交互，这里只做深色重绘。
+ */
+
+/* ============================ 全屏外壳 ============================ */
+
+body.mws-console-active {
+  background: var(--void);
+  color: var(--text);
+}
+
+.mws-console {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mws-console ::-webkit-scrollbar { width: 8px; height: 8px; }
+.mws-console ::-webkit-scrollbar-thumb { background: var(--console-scrollbar); border-radius: var(--console-scrollbar-radius); }
+.mws-console ::-webkit-scrollbar-track { background: transparent; }
+
+.mws-console .console-shell {
+  position: relative;
+  z-index: var(--z-shell);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.mws-console .console-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+/* ====================== Element Plus 深色变量 ====================== */
+
+.mws-theme {
+  --el-color-primary: var(--cyan);
+  --el-color-primary-light-3: var(--console-primary-light-3);
+  --el-color-primary-light-5: var(--console-primary-light-5);
+  --el-color-primary-light-7: var(--console-primary-light-7);
+  --el-color-primary-light-8: var(--console-primary-light-8);
+  --el-color-primary-light-9: var(--console-primary-light-9);
+  --el-color-primary-dark-2: var(--console-primary-dark-2);
+  --el-color-success: var(--ok);
+  --el-color-warning: var(--console-stat-amber);
+  --el-color-danger: var(--error);
+  --el-color-error: var(--error);
+  --el-color-info: var(--muted);
+  --el-text-color-primary: var(--text);
+  --el-text-color-regular: var(--console-text-regular);
+  --el-text-color-secondary: var(--muted);
+  --el-text-color-placeholder: var(--control-placeholder);
+  --el-text-color-disabled: var(--console-brand-sub);
+  --el-bg-color: var(--console-solid);
+  --el-bg-color-page: var(--void);
+  --el-bg-color-overlay: var(--console-popper-bg);
+  --el-fill-color: var(--console-fill);
+  --el-fill-color-light: var(--console-fill-light);
+  --el-fill-color-lighter: var(--console-fill-lighter);
+  --el-fill-color-extra-light: var(--console-fill-extra-light);
+  --el-fill-color-dark: var(--console-fill-dark);
+  --el-fill-color-darker: var(--console-fill-darker);
+  --el-fill-color-blank: transparent;
+  --el-border-color: var(--console-border);
+  --el-border-color-light: var(--console-table-head-border);
+  --el-border-color-lighter: var(--console-border-soft);
+  --el-border-color-extra-light: var(--console-border-extra-light);
+  --el-border-color-dark: var(--console-border-strong);
+  --el-border-color-darker: var(--console-border-strong);
+  --el-border-color-hover: var(--control-border-hover);
+  --el-border-radius-base: var(--radius-sm);
+  --el-border-radius-small: 8px;
+  --el-font-size-base: var(--fs-console-control);
+  --el-component-size: var(--console-control-h);
+  --el-component-size-large: var(--console-btn-h);
+  --el-component-size-small: 30px;
+  --el-overlay-color: var(--console-overlay);
+  --el-overlay-color-lighter: var(--console-overlay);
+  --el-box-shadow: var(--console-dialog-shadow);
+  --el-box-shadow-light: var(--console-shadow-light);
+  --el-box-shadow-lighter: var(--console-shadow-lighter);
+  --el-mask-color: var(--console-mask);
+  --el-disabled-bg-color: var(--console-disabled-bg);
+  --el-disabled-text-color: var(--console-brand-sub);
+  font-family: var(--font-sans);
+  color: var(--text);
+}
+
+/* ============================== 按钮 ============================== */
+
+.mws-theme .el-button {
+  height: var(--console-control-h);
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--fs-console-btn);
+  color: var(--ghost-text);
+  background-color: var(--console-btn-bg);
+  border-color: var(--console-btn-border);
+  transition: border-color var(--dur-control) var(--ease-out), color var(--dur-control) var(--ease-out),
+    box-shadow var(--dur-control) var(--ease-out), background-color var(--dur-control) var(--ease-out);
+}
+
+.mws-theme .el-button:hover,
+.mws-theme .el-button:focus {
+  color: var(--ghost-text-hover);
+  border-color: var(--ghost-border-hover);
+  background-color: var(--console-btn-hover-bg);
+  box-shadow: var(--ghost-shadow-hover);
+}
+
+.mws-theme .el-button + .el-button { margin-left: 10px; }
+
+.mws-theme .el-button.btn-primary,
+.mws-theme .el-button--primary {
+  border-color: transparent;
+  color: var(--btn-text);
+  font-weight: 600;
+  background: var(--btn-gradient);
+  box-shadow: var(--btn-shadow);
+}
+
+.mws-theme .el-button.btn-primary:hover,
+.mws-theme .el-button.btn-primary:focus,
+.mws-theme .el-button--primary:hover,
+.mws-theme .el-button--primary:focus {
+  color: var(--btn-text);
+  border-color: transparent;
+  background: var(--btn-gradient);
+  filter: brightness(1.07);
+  box-shadow: var(--btn-shadow-hover);
+}
+
+.mws-theme .el-button.btn-lg { height: var(--console-btn-h); padding: 0 20px; }
+
+.mws-theme .el-button.is-disabled,
+.mws-theme .el-button.is-disabled:hover {
+  opacity: var(--btn-disabled-opacity);
+  box-shadow: none;
+}
+
+.mws-theme .el-button.is-loading { cursor: wait; }
+
+/* ============================== 输入框 ============================== */
+
+.mws-theme .el-input {
+  --el-input-bg-color: var(--control-bg);
+  --el-input-border-color: var(--control-border);
+  --el-input-hover-border-color: var(--control-border-hover);
+  --el-input-focus-border-color: var(--control-border-focus);
+  --el-input-text-color: var(--text);
+  --el-input-placeholder-color: var(--control-placeholder);
+  --el-input-icon-color: var(--control-icon);
+  --el-input-border-radius: var(--radius-sm);
+  --el-input-height: var(--console-control-h);
+  --el-input-inner-height: calc(var(--console-control-h) - 2px);
+  font-size: var(--fs-console-control);
+}
+
+.mws-theme .el-input__wrapper {
+  padding: 0 12px;
+  background-color: var(--el-input-bg-color);
+  box-shadow: 0 0 0 1px var(--el-input-border-color) inset;
+  border-radius: var(--el-input-border-radius);
+  transition: box-shadow var(--dur-control) ease, background-color var(--dur-control) ease;
+}
+
+.mws-theme .el-input__wrapper:hover { box-shadow: 0 0 0 1px var(--el-input-hover-border-color) inset; }
+
+.mws-theme .el-input__wrapper.is-focus {
+  background-color: var(--control-bg-focus);
+  box-shadow: 0 0 0 1px var(--el-input-focus-border-color) inset, var(--control-focus-ring);
+}
+
+.mws-theme .el-input__inner {
+  color: var(--text);
+  font-family: inherit;
+  letter-spacing: 0.02em;
+}
+
+.mws-theme .el-input__inner::placeholder { color: var(--control-placeholder); }
+
+.mws-theme .el-input__clear,
+.mws-theme .el-input__password { color: var(--control-icon); }
+
+.mws-theme .el-input.is-disabled .el-input__wrapper {
+  background-color: var(--console-fill-light);
+  box-shadow: 0 0 0 1px var(--console-border-soft) inset;
+}
+
+.mws-theme .el-input.is-disabled .el-input__inner {
+  color: var(--muted);
+  -webkit-text-fill-color: var(--muted);
+}
+
+.mws-theme .el-textarea__inner {
+  background-color: var(--control-bg);
+  box-shadow: 0 0 0 1px var(--control-border) inset;
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+}
+
+.mws-theme .el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--control-border-focus) inset, var(--control-focus-ring);
+}
+
+/* ============================== 下拉选择 ============================== */
+
+.mws-theme .el-select__wrapper {
+  min-height: var(--console-control-h);
+  padding: 0 12px;
+  background-color: var(--control-bg);
+  box-shadow: 0 0 0 1px var(--control-border) inset;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-console-control);
+  transition: box-shadow var(--dur-control) ease, background-color var(--dur-control) ease;
+}
+
+.mws-theme .el-select__wrapper:hover { box-shadow: 0 0 0 1px var(--control-border-hover) inset; }
+
+.mws-theme .el-select__wrapper.is-focused {
+  background-color: var(--control-bg-focus);
+  box-shadow: 0 0 0 1px var(--control-border-focus) inset, var(--control-focus-ring);
+}
+
+.mws-theme .el-select__placeholder { color: var(--text); }
+.mws-theme .el-select__placeholder.is-transparent { color: var(--control-placeholder); }
+.mws-theme .el-select__caret { color: var(--control-icon); }
+
+/* ============================== 单选 ============================== */
+
+.mws-theme .el-radio {
+  --el-radio-text-color: var(--ghost-text);
+  --el-radio-input-border-color: var(--checkbox-border);
+  --el-radio-input-border-color-hover: var(--cyan);
+  height: var(--console-control-h);
+  margin-right: 16px;
+}
+
+.mws-theme .el-radio__label { color: var(--ghost-text); font-size: var(--fs-console-control); }
+.mws-theme .el-radio__input.is-checked .el-radio__inner { border-color: var(--cyan); background: var(--cyan); }
+.mws-theme .el-radio__input.is-checked + .el-radio__label { color: var(--text); }
+
+/* ============================== 表格 ============================== */
+
+.mws-theme .el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: var(--console-table-head-bg);
+  --el-table-header-text-color: var(--muted);
+  --el-table-text-color: var(--console-text-regular);
+  --el-table-border-color: var(--console-table-row-border);
+  --el-table-row-hover-bg-color: var(--console-table-hover);
+  --el-table-current-row-bg-color: var(--console-table-current);
+  background-color: transparent;
+  color: var(--console-text-regular);
+  font-size: var(--fs-console-table);
+}
+
+.mws-theme .el-table th.el-table__cell {
+  background: var(--console-table-head-bg);
+  color: var(--muted);
+  font-size: var(--fs-console-table-head);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--console-table-head-border);
+}
+
+.mws-theme .el-table td.el-table__cell {
+  padding: 11px 0;
+  color: var(--console-text-regular);
+  border-bottom: 1px solid var(--console-table-row-border);
+}
+
+.mws-theme .el-table .cell { padding: 0 16px; line-height: 20px; }
+.mws-theme .el-table__inner-wrapper::before { display: none; }
+.mws-theme .el-table__empty-text { color: var(--muted); }
+.mws-theme .el-table__body tr { transition: background-color 0.2s ease; }
+.mws-theme .el-table__body tr:last-child td.el-table__cell { border-bottom: 0; }
+.mws-theme .el-loading-mask { background-color: var(--console-loading-mask); }
+
+/* ============================== 分页 ============================== */
+
+.mws-theme .el-pagination {
+  --el-pagination-bg-color: transparent;
+  --el-pagination-button-bg-color: var(--console-pager-bg);
+  --el-pagination-button-color: var(--label);
+  --el-pagination-button-disabled-bg-color: var(--console-pager-disabled-bg);
+  --el-pagination-button-disabled-color: var(--console-brand-sub);
+  --el-pagination-hover-color: var(--cyan);
+  --el-pagination-text-color: var(--muted);
+  --el-pagination-font-size: var(--fs-console-pager);
+  font-size: var(--fs-console-pager);
+  color: var(--muted);
+}
+
+.mws-theme .el-pagination .el-pager li {
+  box-sizing: border-box;
+  min-width: var(--console-pager-size);
+  height: var(--console-pager-size);
+  line-height: calc(var(--console-pager-size) - 2px);
+  padding: 0 7px;
+  margin: 0 3px;
+  border-radius: var(--console-pager-radius);
+  border: 1px solid var(--console-pager-border);
+  background: var(--console-pager-bg);
+  color: var(--label);
+  font-size: var(--fs-console-pager);
+}
+
+.mws-theme .el-pagination .el-pager li:hover { color: var(--cyan); }
+
+.mws-theme .el-pagination .el-pager li.is-active {
+  border-color: transparent;
+  color: var(--btn-text);
+  font-weight: 600;
+  background: var(--btn-gradient);
+  box-shadow: var(--console-pager-active-glow);
+}
+
+.mws-theme .el-pagination button.btn-prev,
+.mws-theme .el-pagination button.btn-next {
+  min-width: var(--console-pager-size);
+  height: var(--console-pager-size);
+  border-radius: var(--console-pager-radius);
+  border: 1px solid var(--console-pager-border);
+  background: var(--console-pager-bg);
+  color: var(--label);
+}
+
+.mws-theme .el-pagination button:disabled {
+  color: var(--console-brand-sub);
+  background: var(--console-pager-disabled-bg);
+}
+
+.mws-theme .el-pagination .el-pagination__total { color: var(--muted); }
+
+.mws-theme .el-pagination .el-pagination__sizes .el-select__wrapper {
+  min-height: var(--console-pager-size);
+  height: var(--console-pager-size);
+  padding: 0 8px;
+  border-radius: var(--console-pager-radius);
+  font-size: var(--fs-console-pager);
+}
+
+/* ============================== 表单 ============================== */
+
+.mws-theme .el-form-item { margin-bottom: 15px; }
+.mws-theme .el-form-item__label {
+  color: var(--label);
+  font-size: var(--fs-console-form-label);
+  line-height: var(--console-control-h);
+}
+.mws-theme .el-form-item__content { line-height: var(--console-control-h); }
+.mws-theme .el-form-item__error {
+  color: var(--console-tag-red);
+  font-size: var(--fs-console-hint);
+  padding-top: 4px;
+}
+.mws-theme .el-form-item.is-error .el-input__wrapper,
+.mws-theme .el-form-item.is-error .el-select__wrapper {
+  box-shadow: 0 0 0 1px var(--error) inset;
+}
+
+/* ====================== teleport 下拉浮层 ====================== */
+
+.mws-popper.el-popper {
+  background: var(--console-popper-bg);
+  border: 1px solid var(--console-border-strong);
+  border-radius: var(--console-popper-radius);
+  box-shadow: var(--console-popper-shadow);
+  color: var(--console-text-regular);
+}
+
+.mws-popper.el-popper .el-popper__arrow::before {
+  background: var(--console-popper-bg);
+  border-color: var(--console-border-strong);
+}
+
+.mws-popper .el-select-dropdown__list { padding: 6px 0; }
+.mws-popper .el-select-dropdown__item { color: var(--label); font-size: var(--fs-console-control); }
+.mws-popper .el-select-dropdown__item.is-hovering { background: var(--console-item-hover-bg); color: var(--text); }
+.mws-popper .el-select-dropdown__item.is-selected { color: var(--cyan); font-weight: 600; }
+
+.mws-popper .el-dropdown-menu { background: transparent; padding: 6px; }
+.mws-popper .el-dropdown-menu__item {
+  color: var(--ghost-text);
+  font-size: var(--fs-console-control);
+  border-radius: var(--console-menu-item-radius);
+}
+.mws-popper .el-dropdown-menu__item:not(.is-disabled):hover {
+  background: var(--console-item-hover-bg);
+  color: var(--text);
+}
+
+/* ====================== 消息 / 确认框（teleport） ====================== */
+
+.mws-message.el-message {
+  --el-message-bg-color: var(--console-popper-bg);
+  --el-message-border-color: var(--console-border-strong);
+  border-radius: var(--console-message-radius);
+  box-shadow: var(--console-message-shadow);
+}
+
+.mws-message.el-message .el-message__content { color: var(--text); font-size: var(--fs-console-message); }
+.mws-message.el-message--success .el-message__content { color: var(--alert-ok-text); }
+.mws-message.el-message--error .el-message__content { color: var(--alert-error-text); }
+.mws-message.el-message--warning .el-message__content { color: var(--console-tag-orange); }
+.mws-message.el-message--info .el-message__content { color: var(--console-text-regular); }
+
+.mws-msgbox.el-message-box {
+  --el-messagebox-border-radius: var(--console-msgbox-radius);
+  --el-messagebox-padding-primary: 20px;
+  background: var(--console-dialog-bg);
+  border: 1px solid var(--console-dialog-border);
+  box-shadow: var(--console-dialog-shadow);
+}
+
+.mws-msgbox .el-message-box__title { color: var(--text); font-size: var(--fs-console-msgbox-title); font-weight: 600; }
+.mws-msgbox .el-message-box__content { color: var(--console-text-regular); font-size: var(--fs-console-msgbox-content); }
+.mws-msgbox .el-message-box__headerbtn .el-message-box__close { color: var(--muted); }
+.mws-msgbox .el-message-box__headerbtn:hover .el-message-box__close { color: var(--cyan); }
+
+/* ============================== 弹窗 ============================== */
+
+.mws-dialog.el-dialog {
+  --el-dialog-bg-color: transparent;
+  --el-dialog-padding-primary: 0;
+  --el-dialog-border-radius: var(--radius);
+  --el-dialog-box-shadow: var(--console-dialog-shadow);
+  width: var(--console-dialog-width);
+  max-width: calc(100vw - 32px);
+  padding: 0;
+  background: var(--console-dialog-bg);
+  border: 1px solid var(--console-dialog-border);
+  border-radius: var(--radius);
+  box-shadow: var(--console-dialog-shadow);
+  overflow: hidden;
+}
+
+.mws-dialog .el-dialog__header {
+  padding: var(--console-dialog-head-top) var(--console-dialog-pad-x) var(--console-dialog-head-bottom);
+  margin: 0;
+}
+
+.mws-dialog .el-dialog__body {
+  padding: var(--console-dialog-body-top) var(--console-dialog-pad-x) var(--console-dialog-body-bottom);
+  color: var(--console-text-regular);
+}
+
+.mws-dialog .el-dialog__footer {
+  padding: var(--console-dialog-foot-top) var(--console-dialog-pad-x) var(--console-dialog-foot-bottom);
+}
+
+.mws-modal.el-overlay { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+.mws-dialog .dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-7);
+}
+
+.mws-dialog .dialog-head .eyebrow {
+  font-size: var(--fs-console-dialog-eyebrow);
+  letter-spacing: 0.26em;
+  color: var(--console-eyebrow-color);
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
+.mws-dialog .dialog-head h2 {
+  margin: 6px 0 0;
+  font-size: var(--fs-console-dialog-title);
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.3px;
+}
+
+.mws-dialog .dialog-close {
+  border: 0;
+  background: transparent;
+  color: var(--console-close-color);
+  font-size: var(--fs-console-close);
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.mws-dialog .dialog-close:hover { color: var(--console-close-hover); }
+
+.mws-dialog .form-hint {
+  flex: 0 0 100%;
+  width: 100%;
+  margin-top: 6px;
+  font-size: var(--fs-console-hint);
+  line-height: 1.5;
+  color: var(--console-brand-sub);
+}
+
+.mws-dialog .el-form-item { margin-bottom: 15px; }
+.mws-dialog .el-form-item__content { flex-wrap: wrap; }
+
+/* ============================ 顶栏 ============================ */
+
+.mws-console .topbar {
+  position: relative;
+  z-index: var(--z-hud);
+  flex: 0 0 var(--console-topbar-h);
+  height: var(--console-topbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  background: var(--console-topbar-bg);
+  border-bottom: 1px solid var(--console-topbar-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.mws-console .brand {
+  display: flex;
+  align-items: center;
+  gap: var(--console-brand-gap);
+  text-decoration: none;
+  color: inherit;
+}
+
+.mws-console .brand .mark {
+  width: var(--console-mark-size);
+  height: var(--console-mark-size);
+  flex: 0 0 var(--console-mark-size);
+  border-radius: var(--console-mark-radius);
+  display: grid;
+  place-items: center;
+  background: var(--mark-gradient);
+  color: var(--mark-text);
+  font-weight: 800;
+  font-size: var(--console-mark-font);
+  box-shadow: var(--console-mark-glow);
+}
+
+.mws-console .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.mws-console .brand-name {
+  font-size: var(--fs-console-brand);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--console-brand-name);
+}
+.mws-console .brand-sub {
+  font-size: var(--fs-console-brand-sub);
+  letter-spacing: 0.28em;
+  color: var(--console-brand-sub);
+  margin-top: 2px;
+}
+
+.mws-console .top-right { display: flex; align-items: center; gap: var(--sp-7); }
+
+.mws-console .gear-btn {
+  width: var(--console-gear-size);
+  height: var(--console-gear-size);
+  border-radius: var(--console-gear-radius);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--console-gear-color);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color var(--dur-control) var(--ease-out), background-color var(--dur-control) var(--ease-out),
+    border-color var(--dur-control) var(--ease-out), box-shadow var(--dur-control) var(--ease-out);
+}
+
+.mws-console .gear-btn:hover {
+  color: var(--cyan);
+  background: var(--console-gear-hover-bg);
+  border-color: var(--console-gear-hover-border);
+}
+
+.mws-console .gear-btn.active {
+  color: var(--cyan);
+  background: var(--console-gear-active-bg);
+  border-color: var(--console-gear-active-border);
+  box-shadow: var(--console-gear-active-glow);
+}
+
+.mws-console .user-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+}
+
+.mws-console .avatar {
+  width: var(--console-avatar-size);
+  height: var(--console-avatar-size);
+  flex: 0 0 var(--console-avatar-size);
+  border-radius: var(--console-avatar-radius);
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-console-avatar);
+  color: var(--console-avatar-text);
+  background: linear-gradient(135deg, var(--console-avatar-from), var(--console-avatar-to));
+  border: 1px solid var(--console-avatar-border);
+}
+
+.mws-console .user-name { font-size: var(--fs-console-user); color: var(--console-user-name); }
+
+.mws-console .role-tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-console-role);
+  letter-spacing: 0.18em;
+  color: var(--console-role-tag-color);
+  border: 1px solid var(--console-role-tag-border);
+  border-radius: var(--console-role-tag-radius);
+  padding: 2px 6px;
+  background: var(--console-role-tag-bg);
+}
+
+.mws-console .role-tag.is-user {
+  color: var(--console-role-tag-user-color);
+  background: var(--console-role-tag-user-bg);
+  border-color: var(--console-role-tag-user-border);
+}
+
+/* ============================ 设置页外壳 ============================ */
+
+.mws-console .settings-shell {
+  height: 100%;
+  display: flex;
+  gap: var(--console-shell-gap);
+  padding: var(--console-shell-padding);
+}
+
+.mws-console .sidebar {
+  width: var(--console-sidebar-w);
+  flex: 0 0 var(--console-sidebar-w);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 12px 16px;
+  background: var(--console-sidebar-bg);
+  border: 1px solid var(--console-sidebar-border);
+  border-radius: var(--radius);
+  box-shadow: var(--console-sidebar-shadow);
+}
+
+.mws-console .nav { display: flex; flex-direction: column; }
+
+.mws-console .nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--console-nav-h);
+  padding: 0 14px;
+  border-radius: var(--console-nav-radius);
+  border: 1px solid transparent;
+  color: var(--console-nav-color);
+  font-size: var(--fs-console-nav);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--dur-control) var(--ease-out), background-color var(--dur-control) var(--ease-out),
+    border-color var(--dur-control) var(--ease-out), box-shadow var(--dur-control) var(--ease-out);
+}
+
+.mws-console .nav-item + .nav-item { margin-top: 6px; }
+.mws-console .nav-item svg { flex: 0 0 auto; opacity: 0.85; }
+.mws-console .nav-item:hover { color: var(--console-nav-hover-text); background: var(--console-nav-hover-bg); }
+
+.mws-console .nav-item.active {
+  color: var(--console-nav-active-text);
+  font-weight: 500;
+  background: var(--console-nav-active-bg);
+  border-color: var(--console-nav-active-border);
+  box-shadow: var(--console-nav-active-shadow);
+}
+
+.mws-console .nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: var(--console-nav-active-bar-radius);
+  background: var(--console-nav-active-bar);
+  box-shadow: var(--console-nav-active-bar-glow);
+}
+
+.mws-console .side-foot {
+  margin-top: auto;
+  padding: 14px 12px 2px;
+  border-top: 1px solid var(--console-border-soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-console-side-foot);
+  letter-spacing: 0.18em;
+  line-height: 1.9;
+  color: var(--console-side-foot-color);
+  opacity: 0.8;
+}
+
+.mws-console .side-foot span { color: var(--console-side-foot-sub); }
+
+.mws-console .settings-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========================== 页头 / 卡片 ========================== */
+
+.mws-console .panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.mws-console .page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-7);
+  flex: 0 0 auto;
+}
+
+.mws-console .eyebrow {
+  font-size: var(--fs-console-eyebrow);
+  letter-spacing: 0.28em;
+  color: var(--console-eyebrow-color);
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
+.mws-console .page-head h1 {
+  margin: 7px 0 4px;
+  font-size: var(--fs-console-title);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+  color: var(--console-title-color);
+}
+
+.mws-console .page-head p { margin: 0; font-size: var(--fs-console-subtitle); color: var(--muted); }
+
+.mws-console .session {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 3px;
+  font-size: var(--fs-console-session);
+  color: var(--console-session-color);
+  white-space: nowrap;
+}
+
+.mws-console .session i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--console-session-dot);
+  box-shadow: var(--console-session-dot-glow);
+}
+
+.mws-console .card {
+  background: var(--console-card-bg);
+  border: 1px solid var(--console-border);
+  border-radius: var(--radius);
+  box-shadow: var(--console-card-shadow);
+}
+
+.mws-console .toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  flex-wrap: wrap;
+  padding: 14px 18px;
+}
+
+.mws-console .filters { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; }
+.mws-console .search-input { width: var(--console-input-width); }
+
+.mws-console .table-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0 12px;
+  overflow: hidden;
+}
+
+.mws-console .table-wrap { flex: 1; min-height: 0; overflow: hidden; }
+
+.mws-console .pager {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  padding: 12px 18px 2px;
+  font-size: var(--fs-console-pager);
+  color: var(--muted);
+}
+
+/* ========================== 表格内元素 ========================== */
+
+.mws-console .code {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: var(--fs-console-code);
+  letter-spacing: 0.02em;
+  color: var(--console-table-code);
+}
+
+.mws-console .link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--console-table-link);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--fs-console-link);
+  padding: 0 5px;
+  transition: color 0.2s;
+}
+
+.mws-console .link-btn:hover { color: var(--console-table-link-hover); text-decoration: underline; }
+.mws-console .link-btn.danger { color: var(--console-table-danger); }
+.mws-console .link-btn.danger:hover { color: var(--console-table-danger-hover); }
+.mws-console .link-btn.dim { color: var(--console-table-dim); }
+
+.mws-console .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 2px 9px;
+  border-radius: var(--console-tag-radius);
+  font-size: var(--fs-console-tag);
+  line-height: 18px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.mws-console .tag::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+.mws-console .tag.success {
+  color: var(--console-tag-success);
+  background: var(--console-tag-success-bg);
+  border-color: var(--console-tag-success-border);
+}
+
+.mws-console .tag.orange {
+  color: var(--console-tag-orange);
+  background: var(--console-tag-orange-bg);
+  border-color: var(--console-tag-orange-border);
+}
+
+.mws-console .tag.red {
+  color: var(--console-tag-red);
+  background: var(--console-tag-red-bg);
+  border-color: var(--console-tag-red-border);
+}
+
+.mws-console .tag.gray {
+  color: var(--console-tag-gray);
+  background: var(--console-tag-gray-bg);
+  border-color: var(--console-tag-gray-border);
+}
+
+.mws-console .usage { display: inline-flex; align-items: center; gap: 9px; color: var(--console-text-regular); }
+.mws-console .bar {
+  width: var(--console-usage-w);
+  height: var(--console-usage-h);
+  border-radius: var(--console-usage-radius);
+  overflow: hidden;
+  background: var(--console-usage-track);
+}
+.mws-console .bar i { display: block; height: 100%; border-radius: var(--console-usage-radius); background: var(--console-usage-fill); }
+.mws-console .muted { color: var(--muted); }
+
+/* ============================== 统计卡 ============================== */
+
+.mws-console .stats {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--sp-6);
+}
+
+.mws-console .stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  background: var(--console-card-bg);
+  border: 1px solid var(--console-border);
+  border-radius: var(--console-stat-radius);
+  box-shadow: var(--console-stat-shadow);
+}
+
+.mws-console .stat .ico {
+  width: var(--console-stat-icon-size);
+  height: var(--console-stat-icon-size);
+  flex: 0 0 var(--console-stat-icon-size);
+  display: grid;
+  place-items: center;
+  border-radius: var(--console-stat-radius-icon);
+  border: 1px solid var(--console-stat-cyan-border);
+  background: var(--console-stat-cyan-bg);
+  color: var(--console-stat-cyan);
+}
+
+.mws-console .stat .ico.green { background: var(--console-stat-green-bg); border-color: var(--console-stat-green-border); color: var(--console-stat-green); }
+.mws-console .stat .ico.amber { background: var(--console-stat-amber-bg); border-color: var(--console-stat-amber-border); color: var(--console-stat-amber); }
+.mws-console .stat .ico.red { background: var(--console-stat-red-bg); border-color: var(--console-stat-red-border); color: var(--console-stat-red); }
+.mws-console .stat .ico.gray { background: var(--console-stat-gray-bg); border-color: var(--console-stat-gray-border); color: var(--console-stat-gray); }
+
+.mws-console .stat .label { font-size: var(--fs-console-stat-label); color: var(--muted); margin-bottom: 5px; }
+.mws-console .stat .value {
+  font-size: var(--fs-console-stat-value);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================== 工作台 ============================== */
+
+.mws-console .workbench {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 28px;
+}
+
+.mws-console .workbench-wrap { width: min(770px, 100%); padding: 8px 20px 20px; }
+
+.mws-console .workbench-card {
+  width: 100%;
+  padding: 32px 36px 28px;
+  background: var(--console-card-bg);
+  border: 1px solid var(--console-border);
+  border-radius: var(--radius);
+  box-shadow: var(--console-card-shadow);
+}
+
+.mws-console .workbench-card h1 {
+  margin: 10px 0 8px;
+  font-size: var(--fs-console-workbench-title);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.mws-console .workbench-card p {
+  margin: 0;
+  font-size: var(--fs-console-workbench-sub);
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.mws-console .workbench-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+
+.mws-console .workbench-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--console-wb-chip-radius);
+  border: 1px solid var(--console-chip-border);
+  background: var(--console-chip-bg);
+  font-size: var(--fs-console-foot);
+  color: var(--label);
+}
+
+.mws-console .workbench-chip.workbench-link {
+  color: var(--cyan);
+  border-color: var(--console-feature-border);
+}
+
+/* FR-LIFE-001：工作台功能卡「平行人生选择器」 */
+.mws-console .workbench-section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 2px 10px;
+  font-size: var(--fs-console-section-label);
+  letter-spacing: 0.14em;
+  color: var(--console-brand-sub);
+}
+
+.mws-console .workbench-section-line { flex: 1; height: 1px; background: var(--console-section-line); }
+
+.mws-console .workbench-feature {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--console-feature-border);
+  background: var(--console-feature-bg);
+  box-shadow: var(--console-feature-shadow);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--dur-control) var(--ease-out), box-shadow var(--dur-control) var(--ease-out);
+}
+
+.mws-console .workbench-feature:hover {
+  border-color: var(--console-feature-border-hover);
+  box-shadow: var(--console-feature-shadow-hover);
+}
+
+.mws-console .workbench-feature:focus-visible {
+  outline: 1px solid var(--control-border-focus);
+  outline-offset: 2px;
+}
+
+.mws-console .workbench-feature::before {
+  content: '';
+  position: absolute;
+  left: -60px;
+  top: -100px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: var(--console-feature-glow);
+  pointer-events: none;
+}
+
+.mws-console .wf-glyph {
+  position: relative;
+  flex: 0 0 74px;
+  width: 74px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--console-feature-glyph-radius);
+  color: var(--cyan);
+  background: var(--console-feature-glyph-bg);
+  border: 1px solid var(--console-feature-glyph-border);
+  box-shadow: var(--console-feature-glyph-shadow);
+}
+
+.mws-console .wf-body { position: relative; flex: 1; min-width: 0; }
+
+.mws-console .wf-body h2 {
+  margin: 6px 0 4px;
+  font-size: var(--fs-console-feature-title);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.3px;
+  color: var(--text);
+}
+
+.mws-console .wf-body p {
+  margin: 0;
+  font-size: var(--fs-console-feature-desc);
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.mws-console .wf-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+.mws-console .wf-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--console-feature-pill-radius);
+  border: 1px solid var(--console-pill-border);
+  background: var(--console-pill-bg);
+  font-size: var(--fs-console-feature-pill);
+  color: var(--console-pill-text);
+  white-space: nowrap;
+}
+
+.mws-console .wf-arrow {
+  position: relative;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--console-feature-arrow-border);
+  background: var(--console-feature-arrow-bg);
+  color: var(--console-feature-arrow-color);
+  font-size: 16px;
+  transition: transform var(--dur-control) var(--ease-out);
+}
+
+.mws-console .workbench-feature:hover .wf-arrow { transform: translateX(3px); }
+
+.mws-console .workbench-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 2px 0;
+  font-size: var(--fs-console-wb-foot);
+  color: var(--console-brand-sub);
+}
+
+/* ============================ 邀请码结果 ============================ */
+
+.mws-dialog .result-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  flex-wrap: wrap;
+  margin: 6px 0 4px;
+  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--console-border);
+  background: var(--console-chip-bg);
+}
+
+.mws-dialog .result-code strong {
+  font-family: var(--font-mono);
+  font-size: var(--fs-console-result-code);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.mws-dialog .result-hint {
+  margin: 10px 0 0;
+  font-size: var(--fs-console-hint);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* ============================== 响应式 ============================== */
+
+@media (max-width: 980px) {
+  .mws-console .topbar { padding: 0 16px; }
+  .mws-console .settings-shell { flex-direction: column; height: auto; gap: 14px; padding: 16px; }
+  .mws-console .sidebar {
+    width: 100%;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .mws-console .sidebar .nav { flex-direction: row; flex: 1; gap: 8px; }
+  .mws-console .nav-item { flex: 1; justify-content: center; }
+  .mws-console .nav-item + .nav-item { margin-top: 0; }
+  .mws-console .side-foot { display: none; }
+  .mws-console .panel { flex: 0 0 auto; }
+  .mws-console .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mws-console .table-card { flex: 0 0 auto; }
+  .mws-console .table-wrap { flex: 0 0 auto; height: 60vh; }
+}
+
+@media (max-width: 640px) {
+  .mws-console .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mws-console .user-name { display: none; }
+  .mws-console .filters,
+  .mws-console .search-input { width: 100%; }
+  .mws-console .page-head { flex-direction: column; align-items: flex-start; }
+}
+
+/* ===================== 大模型 API 管理页（MWS-SPEC-003） ===================== */
+
+.mws-console .llm-hint-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  padding: 9px 13px;
+  border-radius: var(--console-hintbar-radius);
+  border: 1px solid var(--console-hintbar-border);
+  background: var(--console-hintbar-bg);
+  font-size: var(--fs-console-hintbar);
+  color: var(--muted);
+}
+
+.mws-console .llm-hint-bar b { color: var(--console-hintbar-strong); font-weight: 500; }
+
+.mws-console .llm-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--console-tag-radius);
+  border: 1px solid var(--console-pill-border);
+  background: var(--console-pill-bg);
+  font-size: var(--fs-console-feature-pill);
+  color: var(--console-pill-text);
+  white-space: nowrap;
+}
+
+.mws-console .llm-pill.cyan {
+  color: var(--console-pill-cyan-text);
+  border-color: var(--console-pill-cyan-border);
+  background: var(--console-pill-cyan-bg);
+}
+
+.mws-console .llm-search { width: var(--console-llm-search-width); }
+
+.mws-console .llm-table td.el-table__cell { padding: 15px 0; }
+
+.mws-console .llm-ord {
+  font-family: var(--font-mono);
+  font-size: var(--fs-console-ord);
+  color: var(--console-brand-sub);
+}
+
+.mws-console .llm-provider-name {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  font-size: var(--fs-console-provider);
+  color: var(--console-text-regular);
+}
+
+.mws-console .llm-mono {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-family: var(--font-mono);
+  font-size: var(--fs-console-mono);
+  color: var(--muted);
+}
+
+.mws-console .llm-test-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-console-test);
+  color: var(--console-test-ok);
+}
+
+.mws-console .llm-test-ok::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.mws-console .llm-test-none { font-size: var(--fs-console-test); color: var(--console-test-none); }
+
+.mws-console .llm-table-note {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: 10px 18px 2px;
+  font-size: var(--fs-console-table-note);
+  color: var(--console-brand-sub);
+}
+
+.mws-console .link-btn[disabled] { opacity: 0.5; cursor: default; text-decoration: none; }
+
+/* 弹窗（宽 560px，表单标签在上） */
+.mws-dialog.llm-dialog { width: var(--console-llm-dialog-width); }
+
+.mws-dialog .llm-form .el-form-item { margin-bottom: 12px; }
+
+.mws-dialog .llm-form .el-form-item__label {
+  display: block;
+  height: auto;
+  padding: 0 0 6px;
+  margin-bottom: 0;
+  font-size: var(--fs-console-llm-label);
+  line-height: 1.4;
+  color: var(--label);
+}
+
+.mws-dialog .llm-form .el-form-item__content { line-height: 1.4; }
+.mws-dialog .llm-form .el-input { font-size: var(--fs-console-llm-input); }
+
+.mws-dialog .llm-form .form-hint {
+  flex: 0 0 100%;
+  width: 100%;
+  margin-top: 5px;
+  font-size: var(--fs-console-llm-hint);
+  line-height: 1.5;
+  color: var(--console-brand-sub);
+}
+
+.mws-dialog .llm-form .el-form-item__error { font-size: var(--fs-console-llm-hint); }
+
+.mws-dialog .llm-row { display: grid; gap: 12px; }
+.mws-dialog .llm-two { grid-template-columns: 1fr 1fr; }
+.mws-dialog .llm-three { grid-template-columns: 1fr 1.3fr 1fr; }
+
+.mws-dialog .llm-switches {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 26px;
+  padding: 3px 0 8px;
+}
+
+.mws-dialog .llm-switch-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-console-llm-label);
+  color: var(--label);
+}
+
+.mws-dialog .llm-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--console-switch-radius);
+  background: var(--console-switch-track);
+  cursor: pointer;
+  transition: background-color var(--dur-control) var(--ease-out);
+}
+
+.mws-dialog .llm-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--console-switch-knob);
+  transition: left var(--dur-control) var(--ease-out), background-color var(--dur-control) var(--ease-out);
+}
+
+.mws-dialog .llm-switch.on {
+  background: var(--btn-gradient);
+  box-shadow: var(--console-switch-on-shadow);
+}
+
+.mws-dialog .llm-switch.on::after { left: 19px; background: var(--console-switch-knob-on); }
+
+.mws-dialog .llm-switch:focus-visible {
+  outline: 1px solid var(--control-border-focus);
+  outline-offset: 2px;
+}
+
+.mws-dialog .llm-test-result {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 2px 0 12px;
+  padding: 8px 11px;
+  border-radius: var(--console-llm-test-radius);
+  border: 1px solid var(--console-test-result-border);
+  background: var(--console-test-result-bg);
+  font-size: var(--fs-console-hintbar);
+  color: var(--console-test-result-text);
+}
+
+.mws-dialog .llm-test-result.is-fail {
+  border-color: var(--console-test-result-fail-border);
+  background: var(--console-test-result-fail-bg);
+  color: var(--console-test-result-fail-text);
+}
+
+.mws-dialog .llm-test-icon { font-weight: 600; }
+
+.mws-dialog .llm-dialog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.mws-dialog .llm-dialog-foot-right { display: flex; align-items: center; gap: var(--sp-4); }
+
+/* 工作台功能卡：窄屏 */
+@media (max-width: 640px) {
+  .mws-console .workbench { padding: 16px; }
+  .mws-console .workbench-wrap { padding: 0 0 12px; }
+  .mws-console .workbench-card { padding: 24px 20px; }
+  .mws-console .workbench-card h1 { font-size: 28px; }
+  .mws-console .workbench-feature { align-items: flex-start; gap: var(--sp-5); padding: 14px; }
+  .mws-console .wf-glyph { flex-basis: 56px; width: 56px; height: 56px; border-radius: var(--radius-icon); }
+  .mws-console .wf-glyph svg { width: 32px; height: 32px; }
+  .mws-console .wf-arrow { display: none; }
+  .mws-dialog .llm-two,
+  .mws-dialog .llm-three { grid-template-columns: 1fr; }
+  .mws-dialog .llm-switches { gap: 16px; }
+  .mws-console .llm-table-note { flex-direction: column; gap: 4px; }
+}

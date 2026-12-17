@@ -225,8 +225,8 @@ async function onSubmit() {
     // FR-LGN-004 / FR-LGN-005：按「记住登录状态」选择存储位置
     saveSession({ token: data.token, user: data.user }, remember.value)
     emit('success', data.user)
-    // FR-LGN-007：登录成功跳转 /users
-    router.push('/users')
+    // FR-LGN-007（MWS-SPEC-002 修订）/ FR-HOME-001：登录成功跳转工作台 /
+    router.push('/')
   } catch (error) {
     handleFailure(normalizeError(error))
   } finally {

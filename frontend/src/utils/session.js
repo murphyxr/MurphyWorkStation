@@ -74,4 +74,10 @@ export function hasSession() {
   return !!getToken()
 }
 
-export default { saveSession, getToken, getUser, clearSession, hasSession }
+/** 当前登录用户是否为管理员（FR-AUTH-001 / FR-AUTH-004：角色来自登录响应） */
+export function isAdmin() {
+  const user = getUser()
+  return !!user && user.role === 'ADMIN'
+}
+
+export default { saveSession, getToken, getUser, clearSession, hasSession, isAdmin }

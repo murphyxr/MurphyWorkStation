@@ -26,3 +26,58 @@ CREATE TABLE IF NOT EXISTS sys_invite_code (
   UNIQUE KEY uk_code (code),
   KEY idx_status_expire (status, expire_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='注册邀请码表';
+
+CREATE TABLE IF NOT EXISTS llm_provider (
+  id                 BIGINT        NOT NULL AUTO_INCREMENT COMMENT '主键',
+  name               VARCHAR(50)   NOT NULL COMMENT '显示名',
+  provider_type      VARCHAR(32)   NOT NULL DEFAULT 'OPENAI_COMPATIBLE' COMMENT '接口类型（本期固定）',
+  base_url           VARCHAR(255)  NOT NULL COMMENT '接口基地址',
+  model              VARCHAR(100)  NOT NULL COMMENT '模型名',
+  api_key_cipher     VARCHAR(1024) NOT NULL COMMENT 'API Key（AES-GCM 密文）',
+  api_key_last4      VARCHAR(8)    NOT NULL COMMENT 'API Key 末四位（仅用于掩码展示）',
+  temperature        DECIMAL(3,2)  NOT NULL DEFAULT 0.80 COMMENT '温度 0–2',
+  max_tokens         INT           NOT NULL DEFAULT 3000 COMMENT '最大输出 tokens',
+  timeout_seconds    INT           NOT NULL DEFAULT 90 COMMENT '超时秒数',
+  enabled            TINYINT       NOT NULL DEFAULT 1 COMMENT '1 启用 / 0 停用',
+  is_default         TINYINT       NOT NULL DEFAULT 0 COMMENT '是否默认（全表最多一个）',
+  sort_order         INT           NOT NULL DEFAULT 0 COMMENT '失败回退顺序',
+  last_test_at       DATETIME      DEFAULT NULL COMMENT '最近测试时间',
+  last_test_ok       TINYINT       DEFAULT NULL COMMENT '最近测试是否成功',
+  last_test_message  VARCHAR(255)  DEFAULT NULL COMMENT '测试结果摘要',
+  last_test_latency_ms INT         DEFAULT NULL COMMENT '测试耗时（毫秒）',
+  created_at         DATETIME      NOT NULL COMMENT '创建时间',
+  updated_at         DATETIME      DEFAULT NULL COMMENT '更新时间',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_llm_provider_name (name),
+  KEY idx_llm_provider_enabled (enabled, is_default, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='大模型 API 配置表';
+
+CREATE TABLE IF NOT EXISTS life_exploration (
+  id                      BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+  user_id                 BIGINT       NOT NULL COMMENT '所有者',
+  problem                 VARCHAR(500) NOT NULL COMMENT '问题',
+  background              VARCHAR(200) DEFAULT NULL COMMENT '背景',
+  focus                   VARCHAR(16)  NOT NULL COMMENT '关注领域',
+  horizon_value           INT          NOT NULL COMMENT '推演窗口数值（正整数）',
+  horizon_unit            VARCHAR(8)   NOT NULL COMMENT 'MINUTE/HOUR/DAY/WEEK/MONTH/YEAR',
+  options_json            TEXT         NOT NULL COMMENT '选项文本数组（顺序 A/B/C/D）',
+  attachment_count        TINYINT      NOT NULL DEFAULT 0 COMMENT '补充材料份数（不存名称与内容）',
+  status                  VARCHAR(16)  NOT NULL COMMENT 'PENDING/RUNNING/SUCCEEDED/FAILED/BLOCKED',
+  result_json             MEDIUMTEXT   DEFAULT NULL COMMENT '主推演结果 JSON',
+  error_message           VARCHAR(255) DEFAULT NULL COMMENT '失败信息 / 危机关心文案',
+  error_code              VARCHAR(64)  DEFAULT NULL COMMENT '失败业务码',
+  prompt_version          VARCHAR(32)  DEFAULT NULL COMMENT '主推演提示词版本',
+  research_prompt_version VARCHAR(32)  DEFAULT NULL COMMENT '检索规划提示词版本',
+  research_status         VARCHAR(16)  DEFAULT NULL COMMENT 'SUCCEEDED / FAILED',
+  research_json           MEDIUMTEXT   DEFAULT NULL COMMENT '检索 queries/sources/searchedAt/provider（不存网页全文）',
+  provider_name           VARCHAR(50)  DEFAULT NULL COMMENT '实际使用的 provider 名称',
+  model_name              VARCHAR(100) DEFAULT NULL COMMENT '实际使用的模型名',
+  chosen_route            VARCHAR(2)   DEFAULT NULL COMMENT '倾向路线 A–D',
+  chosen_at               DATETIME     DEFAULT NULL COMMENT '记下倾向时间',
+  created_at              DATETIME     NOT NULL COMMENT '创建时间',
+  completed_at            DATETIME     DEFAULT NULL COMMENT '完成时间',
+  updated_at              DATETIME     DEFAULT NULL COMMENT '更新时间',
+  PRIMARY KEY (id),
+  KEY idx_life_user_created (user_id, created_at),
+  KEY idx_life_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='平行人生推演记录表';

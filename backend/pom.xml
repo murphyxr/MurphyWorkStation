@@ -20,6 +20,8 @@
   <properties>
     <java.version>1.8</java.version>
     <jjwt.version>0.11.5</jjwt.version>
+    <pdfbox.version>2.0.27</pdfbox.version>
+    <poi.version>5.2.3</poi.version>
   </properties>
 
   <dependencies>
@@ -65,6 +67,30 @@
       <artifactId>jjwt-jackson</artifactId>
       <version>${jjwt.version}</version>
       <scope>runtime</scope>
+    </dependency>
+
+    <!-- 补充材料解析：PDF（文本层）与 Word（.docx / .doc）；仅本次请求内存处理 -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>${pdfbox.version}</version>
+      <exclusions>
+        <!-- spring-jcl 已提供 commons-logging API，避免重复 -->
+        <exclusion>
+          <groupId>commons-logging</groupId>
+          <artifactId>commons-logging</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>${poi.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-scratchpad</artifactId>
+      <version>${poi.version}</version>
     </dependency>
   </dependencies>
 

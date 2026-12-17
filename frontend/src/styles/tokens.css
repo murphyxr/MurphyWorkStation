@@ -295,4 +295,295 @@
   --sp-5: 12px; --sp-6: 14px; --sp-7: 16px; --sp-8: 18px;
   --sp-9: 20px; --sp-10: 22px; --sp-11: 24px; --sp-12: 26px;
   --sp-13: 30px; --sp-14: 34px; --sp-15: 42px; --sp-16: 46px;
+
+  /* =========================================================
+   * MWS-SPEC-002 · 管理端（工作台 / 设置页 / 用户 / 邀请码）
+   * 自 design/settings.html 取样；管理端组件只引用这些变量
+   * ========================================================= */
+
+  /* ---------- 顶栏 ---------- */
+  --console-topbar-h: 64px;
+  --console-topbar-bg: rgba(4, 9, 18, 0.55);
+  --console-topbar-border: rgba(90, 130, 190, 0.18);
+  --console-brand-gap: 11px;
+  --console-mark-size: 34px;
+  --console-mark-radius: 10px;
+  --console-mark-font: 17px;
+  --console-mark-glow: 0 0 24px rgba(34, 211, 238, 0.4), inset 0 0 14px rgba(255, 255, 255, 0.3);
+  --console-brand-name: #e8f2ff;
+  --console-brand-sub: #5f7d9e;
+  --console-gear-size: 36px;
+  --console-gear-radius: 10px;
+  --console-gear-color: var(--label);
+  --console-gear-hover-bg: rgba(34, 211, 238, 0.07);
+  --console-gear-hover-border: rgba(34, 211, 238, 0.22);
+  --console-gear-active-bg: rgba(34, 211, 238, 0.1);
+  --console-gear-active-border: rgba(34, 211, 238, 0.3);
+  --console-gear-active-glow: 0 0 22px rgba(34, 211, 238, 0.12);
+  --console-avatar-size: 30px;
+  --console-avatar-from: rgba(34, 211, 238, 0.22);
+  --console-avatar-to: rgba(124, 92, 255, 0.22);
+  --console-avatar-border: rgba(100, 150, 220, 0.35);
+  --console-avatar-text: #dff6ff;
+  --console-user-name: #cfe0f5;
+  --console-role-tag-color: var(--cyan);
+  --console-role-tag-bg: rgba(34, 211, 238, 0.06);
+  --console-role-tag-border: rgba(34, 211, 238, 0.28);
+  --console-role-tag-user-color: #9fb2c8;
+  --console-role-tag-user-bg: rgba(128, 149, 176, 0.1);
+  --console-role-tag-user-border: rgba(128, 149, 176, 0.22);
+
+  /* ---------- 外壳 / 侧栏 ---------- */
+  --console-shell-gap: 20px;
+  --console-shell-padding: 22px 28px 24px;
+  --console-sidebar-w: 220px;
+  --console-sidebar-bg: linear-gradient(180deg, rgba(10, 18, 34, 0.74), rgba(7, 12, 24, 0.55));
+  --console-sidebar-border: rgba(100, 150, 220, 0.2);
+  --console-sidebar-shadow: 0 24px 60px rgba(2, 6, 18, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --console-nav-h: 46px;
+  --console-nav-radius: 12px;
+  --console-nav-color: var(--label);
+  --console-nav-hover-text: #dff4ff;
+  --console-nav-hover-bg: rgba(34, 211, 238, 0.05);
+  --console-nav-active-text: #eaf8ff;
+  --console-nav-active-bg: linear-gradient(90deg, rgba(34, 211, 238, 0.16), rgba(59, 130, 246, 0.09));
+  --console-nav-active-border: rgba(34, 211, 238, 0.28);
+  --console-nav-active-shadow: inset 0 0 24px rgba(34, 211, 238, 0.05), 0 0 24px rgba(34, 211, 238, 0.08);
+  --console-nav-active-bar: linear-gradient(180deg, var(--cyan), var(--violet));
+  --console-nav-active-bar-glow: 0 0 12px rgba(34, 211, 238, 0.6);
+  --console-side-foot-color: var(--label);
+  --console-side-foot-sub: var(--console-brand-sub);
+
+  /* ---------- 页头 ---------- */
+  --console-eyebrow-color: var(--cyan);
+  --console-title-color: var(--text);
+  --console-session-color: var(--label);
+  --console-session-dot: #34d399;
+  --console-session-dot-glow: 0 0 10px rgba(52, 211, 153, 0.8);
+
+  /* ---------- 卡片 / 控件 ---------- */
+  --console-border: rgba(100, 150, 220, 0.2);
+  --console-border-soft: rgba(100, 150, 220, 0.12);
+  --console-border-strong: rgba(100, 150, 220, 0.28);
+  --console-card-bg: linear-gradient(180deg, rgba(12, 20, 38, 0.78), rgba(8, 14, 28, 0.62));
+  --console-card-shadow: 0 18px 50px rgba(2, 6, 18, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --console-text-regular: #c2d3e8;
+  --console-text-soft: #9fb2c8;
+  --console-solid: #070d1b;
+  --console-popper-bg: #0a1324;
+  --console-overlay: rgba(2, 4, 10, 0.66);
+  --console-scrollbar: rgba(100, 150, 220, 0.25);
+  --console-input-width: 260px;
+  --console-control-h: 38px;
+  --console-btn-h: 40px;
+  --console-btn-border: rgba(110, 150, 210, 0.32);
+  --console-btn-bg: rgba(8, 16, 32, 0.35);
+
+  /* ---------- 表格 ---------- */
+  --console-table-head-bg: rgba(8, 14, 28, 0.35);
+  --console-table-head-border: rgba(100, 150, 220, 0.16);
+  --console-table-row-border: rgba(100, 150, 220, 0.1);
+  --console-table-hover: rgba(34, 211, 238, 0.045);
+  --console-table-current: rgba(34, 211, 238, 0.055);
+  --console-table-code: var(--text);
+  --console-table-link: #6fd7ea;
+  --console-table-link-hover: #c9f7ff;
+  --console-table-danger: #ff8d8d;
+  --console-table-danger-hover: #ffb3b3;
+  --console-table-dim: var(--label);
+  --console-pager-bg: rgba(8, 14, 28, 0.45);
+  --console-pager-border: rgba(100, 150, 220, 0.2);
+  --console-pager-active-glow: 0 0 18px rgba(34, 211, 238, 0.25);
+  --console-pager-size: 28px;
+  --console-pager-radius: 8px;
+
+  /* ---------- 状态标签（圆点胶囊） ---------- */
+  --console-tag-success: #6ee7b7;
+  --console-tag-success-bg: rgba(52, 211, 153, 0.1);
+  --console-tag-success-border: rgba(52, 211, 153, 0.24);
+  --console-tag-orange: #fbd38d;
+  --console-tag-orange-bg: rgba(251, 191, 36, 0.08);
+  --console-tag-orange-border: rgba(251, 191, 36, 0.22);
+  --console-tag-red: #ff9c9c;
+  --console-tag-red-bg: rgba(255, 107, 107, 0.08);
+  --console-tag-red-border: rgba(255, 107, 107, 0.22);
+  --console-tag-gray: #9fb2c8;
+  --console-tag-gray-bg: rgba(128, 149, 176, 0.1);
+  --console-tag-gray-border: rgba(128, 149, 176, 0.22);
+  --console-usage-track: rgba(100, 150, 220, 0.18);
+  --console-usage-fill: linear-gradient(90deg, var(--cyan), var(--violet));
+  --console-usage-w: 62px;
+  --console-usage-h: 4px;
+  --console-tag-radius: 7px;
+  --console-chip-bg: rgba(8, 14, 28, 0.45);
+  --console-chip-border: var(--console-border);
+  --console-form-label-w: 82px;
+
+  /* ---------- 统计卡 ---------- */
+  --console-stat-radius: 16px;
+  --console-stat-icon-size: 40px;
+  --console-stat-radius-icon: 12px;
+  --console-stat-cyan: var(--cyan);
+  --console-stat-cyan-bg: rgba(34, 211, 238, 0.09);
+  --console-stat-cyan-border: rgba(34, 211, 238, 0.2);
+  --console-stat-green: #34d399;
+  --console-stat-green-bg: rgba(52, 211, 153, 0.09);
+  --console-stat-green-border: rgba(52, 211, 153, 0.22);
+  --console-stat-amber: #fbbf24;
+  --console-stat-amber-bg: rgba(251, 191, 36, 0.08);
+  --console-stat-amber-border: rgba(251, 191, 36, 0.22);
+  --console-stat-red: #ff7b7b;
+  --console-stat-red-bg: rgba(255, 107, 107, 0.08);
+  --console-stat-red-border: rgba(255, 107, 107, 0.22);
+  --console-stat-gray: var(--muted);
+  --console-stat-gray-bg: rgba(128, 149, 176, 0.08);
+  --console-stat-gray-border: rgba(128, 149, 176, 0.22);
+  --console-stat-shadow: 0 14px 36px rgba(2, 6, 18, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+  /* ---------- 弹窗 ---------- */
+  --console-dialog-bg: linear-gradient(180deg, rgba(14, 23, 42, 0.97), rgba(8, 13, 26, 0.97));
+  --console-dialog-border: rgba(100, 150, 220, 0.28);
+  --console-dialog-shadow: 0 44px 110px rgba(0, 0, 0, 0.65), 0 0 60px rgba(34, 211, 238, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --console-dialog-width: 500px;
+  --console-dialog-pad-x: 24px;
+  --console-dialog-head-top: 22px;
+  --console-dialog-head-bottom: 6px;
+  --console-dialog-body-top: 10px;
+  --console-dialog-body-bottom: 2px;
+  --console-dialog-foot-top: 8px;
+  --console-dialog-foot-bottom: 20px;
+  --console-close-color: var(--muted);
+  --console-close-hover: var(--cyan);
+
+  /* ---------- 管理端排版 ---------- */
+  --fs-console-brand: 15.5px;
+  --fs-console-brand-sub: 8.5px;
+  --fs-console-user: 13.5px;
+  --fs-console-role: 9px;
+  --fs-console-nav: 14px;
+  --fs-console-side-foot: 9.5px;
+  --fs-console-eyebrow: 10.5px;
+  --fs-console-title: 25px;
+  --fs-console-subtitle: 12.5px;
+  --fs-console-session: 11.5px;
+  --fs-console-control: 13px;
+  --fs-console-table-head: 11.5px;
+  --fs-console-table: 13px;
+  --fs-console-code: 12.5px;
+  --fs-console-tag: 11.5px;
+  --fs-console-link: 12.5px;
+  --fs-console-pager: 12px;
+  --fs-console-stat-label: 11.5px;
+  --fs-console-stat-value: 23px;
+  --fs-console-stat-icon: 19px;
+  --fs-console-dialog-eyebrow: 9.5px;
+  --fs-console-dialog-title: 19px;
+  --fs-console-hint: 11px;
+  --fs-console-close: 20px;
+  --fs-console-form-label: 12.5px;
+  --fs-console-btn: 13px;
+  --fs-console-btn-lg: 13px;
+  --fs-console-message: 13px;
+  --fs-console-msgbox-title: 16px;
+  --fs-console-msgbox-content: 13px;
+  --fs-console-workbench-title: 34px;
+  --fs-console-workbench-sub: 13.5px;
+  --fs-console-avatar: 12px;
+  --fs-console-result-code: 20px;
+
+  /* ---------- Element Plus 深色映射补充（console-ui.css 的 .mws-theme 使用） ---------- */
+  --console-primary-light-3: #67e8f9;
+  --console-primary-light-5: #a5f3fc;
+  --console-primary-light-7: rgba(34, 211, 238, 0.35);
+  --console-primary-light-8: rgba(34, 211, 238, 0.22);
+  --console-primary-light-9: rgba(34, 211, 238, 0.1);
+  --console-primary-dark-2: #0ea5c0;
+  --console-fill: rgba(8, 14, 28, 0.6);
+  --console-fill-light: rgba(8, 14, 28, 0.5);
+  --console-fill-lighter: rgba(8, 14, 28, 0.35);
+  --console-fill-extra-light: rgba(8, 14, 28, 0.28);
+  --console-fill-dark: rgba(6, 10, 20, 0.7);
+  --console-fill-darker: rgba(4, 8, 16, 0.8);
+  --console-border-extra-light: rgba(100, 150, 220, 0.08);
+  --console-shadow-light: 0 12px 32px rgba(2, 6, 18, 0.5);
+  --console-shadow-lighter: 0 8px 24px rgba(2, 6, 18, 0.45);
+  --console-mask: rgba(4, 8, 16, 0.6);
+  --console-disabled-bg: rgba(8, 14, 28, 0.4);
+  --console-btn-hover-bg: rgba(8, 16, 32, 0.6);
+  --console-loading-mask: rgba(4, 8, 16, 0.55);
+  --console-pager-disabled-bg: rgba(8, 14, 28, 0.25);
+  --console-popper-shadow: 0 18px 50px rgba(2, 6, 18, 0.6);
+  --console-item-hover-bg: rgba(34, 211, 238, 0.08);
+  --console-message-shadow: 0 18px 50px rgba(2, 6, 18, 0.55);
+  --console-scrollbar-radius: 8px;
+  --console-popper-radius: 12px;
+  --console-menu-item-radius: 8px;
+  --console-message-radius: 12px;
+  --console-msgbox-radius: 16px;
+  --console-avatar-radius: 50%;
+  --console-role-tag-radius: 5px;
+  --console-nav-active-bar-radius: 2px;
+  --console-usage-radius: 4px;
+  --console-chip-radius: 9px;
+
+  /* ---------- 工作台功能入口（MWS-SPEC-003 FR-LIFE-001） ---------- */
+  --console-feature-bg: linear-gradient(100deg, rgba(12, 24, 44, 0.82), rgba(8, 16, 32, 0.62));
+  --console-feature-border: rgba(34, 211, 238, 0.24);
+  --console-feature-border-hover: rgba(34, 211, 238, 0.5);
+  --console-feature-shadow: 0 18px 46px rgba(2, 6, 18, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --console-feature-shadow-hover: 0 22px 60px rgba(2, 6, 18, 0.5), 0 0 34px rgba(34, 211, 238, 0.12);
+  --console-feature-glow: radial-gradient(circle, rgba(34, 211, 238, 0.14), transparent 68%);
+  --console-feature-glyph-bg: rgba(34, 211, 238, 0.07);
+  --console-feature-glyph-border: rgba(34, 211, 238, 0.2);
+  --console-feature-glyph-shadow: inset 0 0 22px rgba(34, 211, 238, 0.06);
+  --console-feature-arrow-color: #9ef4ff;
+  --console-feature-arrow-border: rgba(34, 211, 238, 0.3);
+  --console-feature-arrow-bg: rgba(34, 211, 238, 0.06);
+  --console-section-line: linear-gradient(90deg, rgba(100, 150, 220, 0.22), transparent);
+  --console-wb-chip-radius: 10px;
+  --console-feature-glyph-radius: 16px;
+  --console-feature-pill-radius: 7px;
+
+  /* ---------- 管理端：pill / hint / 大模型 API ---------- */
+  --console-pill-bg: rgba(8, 14, 28, 0.45);
+  --console-pill-border: rgba(100, 150, 220, 0.25);
+  --console-pill-text: var(--label);
+  --console-pill-cyan-text: #9ef4ff;
+  --console-pill-cyan-border: rgba(34, 211, 238, 0.3);
+  --console-pill-cyan-bg: rgba(34, 211, 238, 0.07);
+  --console-hintbar-bg: rgba(34, 211, 238, 0.04);
+  --console-hintbar-border: rgba(34, 211, 238, 0.16);
+  --console-hintbar-strong: #c7efff;
+  --console-test-ok: var(--console-tag-success);
+  --console-test-none: var(--console-brand-sub);
+  --console-switch-track: rgba(100, 150, 220, 0.25);
+  --console-switch-knob: #cfe3f8;
+  --console-switch-knob-on: #021018;
+  --console-switch-on-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
+  --console-switch-radius: 999px;
+  --console-llm-test-radius: 10px;
+  --console-hintbar-radius: 12px;
+  --console-test-result-bg: rgba(52, 211, 153, 0.05);
+  --console-test-result-border: rgba(52, 211, 153, 0.22);
+  --console-test-result-text: #8fe9c6;
+  --console-test-result-fail-bg: rgba(255, 107, 107, 0.05);
+  --console-test-result-fail-border: rgba(255, 107, 107, 0.22);
+  --console-test-result-fail-text: var(--alert-error-text);
+  --console-llm-dialog-width: 560px;
+  --console-llm-search-width: 240px;
+  --fs-console-feature-title: 20px;
+  --fs-console-feature-desc: 12px;
+  --fs-console-feature-pill: 10.5px;
+  --fs-console-section-label: 11px;
+  --fs-console-wb-foot: 11px;
+  --fs-console-ord: 11px;
+  --fs-console-mono: 11.5px;
+  --fs-console-provider: 13px;
+  --fs-console-hintbar: 11.5px;
+  --fs-console-table-note: 10.5px;
+  --fs-console-test: 11.5px;
+  --fs-console-llm-hint: 10.5px;
+  --fs-console-llm-label: 12px;
+  --fs-console-llm-input: 12.5px;
 }

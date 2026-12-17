@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>平行人生选择器 · 设计预览</title>
+<link rel="stylesheet" href="./console-theme.css" />
+<style>
+  .wrap { padding: 16px 28px 16px; }
+  .steps { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; color: var(--subtle); }
+  .step { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .step .num { font-family: var(--font-mono); font-size: 10.5px; color: var(--subtle); border: 1px solid rgba(100,150,220,.22); border-radius: 6px; padding: 2px 6px; }
+  .step.active { color: var(--text); }
+  .step.active .num { color: #021018; background: linear-gradient(100deg, var(--cyan), var(--blue)); border-color: transparent; }
+  .step.done .num { color: var(--cyan); border-color: rgba(34,211,238,.35); }
+  .step-line { flex: 1; height: 1px; min-width: 20px; background: linear-gradient(90deg, rgba(100,150,220,.28), rgba(100,150,220,.06)); }
+
+  .hero { margin-bottom: 10px; }
+  .hero h1 { margin: 5px 0 4px; font-size: 29px; font-weight: 600; letter-spacing: .5px; color: var(--text); }
+  .hero p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--muted); max-width: 700px; }
+  .hero.small h1 { font-size: 25px; }
+
+  .input-grid { display: grid; grid-template-columns: minmax(0, 790px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .form-card { padding: 15px 24px 12px; }
+  .field { margin-bottom: 9px; }
+  .field-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .field-head label { font-size: 12.5px; color: var(--label); letter-spacing: .03em; }
+  .req { font-size: 10px; color: var(--cyan); border: 1px solid rgba(34,211,238,.3); border-radius: 5px; padding: 1px 5px; }
+  .opt { font-size: 10px; color: var(--subtle); border: 1px solid rgba(100,150,220,.2); border-radius: 5px; padding: 1px 5px; }
+  .counter { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--subtle); }
+  .field-row { display: grid; grid-template-columns: 1.45fr 1fr; gap: 22px; margin-bottom: 14px; }
+  .field-row .field { margin-bottom: 0; }
+
+  .profile-ctx {
+    display: flex; align-items: center; gap: 11px; padding: 8px 12px;
+    border-radius: 12px; border: 1px solid rgba(100,150,220,.18);
+    background: rgba(8, 14, 28, .42);
+  }
+  .pc-icon {
+    width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; display: grid; place-items: center;
+    color: var(--cyan); background: rgba(34,211,238,.09); border: 1px solid rgba(34,211,238,.22);
+  }
+  .pc-text { flex: 1; min-width: 0; }
+  .pc-text b { display: block; font-size: 12.5px; font-weight: 500; color: var(--text); }
+  .pc-text b span { font-size: 10px; font-weight: 400; color: var(--subtle); border: 1px solid rgba(100,150,220,.2); border-radius: 5px; padding: 1px 5px; margin-left: 6px; }
+  .pc-text small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pc-text small a { color: var(--cyan); text-decoration: none; margin-left: 8px; }
+  .form-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 10px; }
+
+  /* aside */
+  .aside-card { padding: 18px 20px; }
+  .aside-eyebrow { font-size: 9.5px; letter-spacing: .26em; color: var(--cyan); opacity: .8; }
+  .aside-card h3 { margin: 7px 0 13px; font-size: 16px; font-weight: 600; color: var(--text); }
+  .how { list-style: none; margin: 0; padding: 0; }
+  .how li { display: flex; gap: 10px; margin-bottom: 13px; }
+  .how li:last-child { margin-bottom: 0; }
+  .how li > span { font-family: var(--font-mono); font-size: 10px; color: var(--cyan); border: 1px solid rgba(34,211,238,.28); border-radius: 6px; width: 25px; height: 22px; display: grid; place-items: center; flex: 0 0 25px; }
+  .how b { display: block; font-size: 12.5px; font-weight: 500; color: #d5e5f8; }
+  .how p { margin: 3px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+  .quote-card { margin-top: 14px; padding: 4px 4px 4px 14px; border-left: 2px solid rgba(34,211,238,.55); font-size: 12.5px; line-height: 1.75; color: var(--label); }
+  .quote-card span { display: block; margin-top: 5px; font-size: 10.5px; color: var(--subtle); }
+
+  /* options */
+  .options-grid { display: grid; grid-template-columns: minmax(0, 790px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .q-brief { padding: 0 2px 11px; }
+  .q-label { font-size: 10px; letter-spacing: .14em; color: var(--cyan); }
+  .q-brief p { margin: 5px 0 5px; font-size: 12.5px; line-height: 1.6; color: #c8d9ed; }
+  .q-meta { font-size: 10.5px; color: var(--subtle); }
+  .options-card { padding: 4px 20px 16px; }
+  .option-row { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0 12px; border-bottom: 1px solid var(--border-soft); }
+  .opt-key { width: 30px; height: 30px; flex: 0 0 30px; margin-top: 4px; display: grid; place-items: center; border-radius: 9px; font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--cyan); background: rgba(34,211,238,.08); border: 1px solid rgba(34,211,238,.28); }
+  .option-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .option-fields .input { height: 36px; font-size: 12.5px; }
+  .option-fields .input.sub { height: 33px; font-size: 12px; color: #b9cbe0; background: rgba(6,12,24,.45); }
+  .remove { border: 0; background: transparent; color: var(--subtle); font-size: 17px; line-height: 1; cursor: pointer; padding: 7px 4px; }
+  .remove:hover { color: var(--red); }
+  .add-option { width: 100%; margin-top: 12px; height: 36px; border-radius: 10px; border: 1px dashed rgba(100,150,220,.3); background: transparent; color: var(--label); font-size: 12.5px; font-family: inherit; cursor: pointer; }
+  .add-option:hover { border-color: rgba(34,211,238,.45); color: var(--cyan); }
+  .options-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 11px; }
+  .foot-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; }
+  .foot-actions .mid { flex: 1; text-align: center; font-size: 11.5px; color: var(--subtle); }
+  .tips { list-style: none; margin: 0; padding: 0; font-size: 12px; line-height: 1.55; color: var(--muted); }
+  .tips li { position: relative; padding-left: 14px; margin-bottom: 10px; }
+  .tips li::before { content: ""; position: absolute; left: 2px; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px rgba(34,211,238,.7); }
+  .tips b { color: #d5e5f8; font-weight: 500; }
+
+  /* loading */
+  .loading-box { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 54px; }
+  .orbit { position: relative; width: 150px; height: 150px; margin-bottom: 12px; }
+  .orbit .ring { position: absolute; border-radius: 50%; border: 1px solid rgba(34,211,238,.22); }
+  .orbit .r1 { inset: 0; border-color: rgba(34,211,238,.25); border-top-color: var(--cyan); animation: spin 3.2s linear infinite; }
+  .orbit .r2 { inset: 19px; border-color: rgba(124,92,255,.28); border-left-color: var(--violet); animation: spin 4.6s linear infinite reverse; }
+  .orbit .r3 { inset: 39px; border-color: rgba(34,211,238,.18); border-bottom-color: rgba(34,211,238,.7); animation: spin 2.4s linear infinite; }
+  .orbit .core { position: absolute; inset: 56px; border-radius: 50%; display: grid; place-items: center; color: var(--cyan); font-size: 18px; background: radial-gradient(circle, rgba(34,211,238,.28), rgba(34,211,238,0) 70%); text-shadow: 0 0 22px rgba(34,211,238,.9); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader h1 { margin: 10px 0 6px; font-size: 27px; font-weight: 600; letter-spacing: .5px; }
+  .loader .sub { margin: 0 0 22px; font-size: 12.5px; color: var(--muted); }
+  .phases { width: 360px; text-align: left; }
+  .phase { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border-soft); font-size: 12.5px; color: var(--subtle); }
+  .phase:last-child { border-bottom: 0; }
+  .phase i { width: 16px; height: 16px; flex: 0 0 16px; border-radius: 50%; border: 1px solid rgba(100,150,220,.28); display: grid; place-items: center; font-style: normal; font-size: 9px; color: var(--cyan); }
+  .phase.done { color: var(--label); }
+  .phase.done i { border-color: rgba(34,211,238,.45); background: rgba(34,211,238,.1); }
+  .phase.current { color: var(--text); }
+  .phase.current i { border-color: var(--cyan); box-shadow: 0 0 12px rgba(34,211,238,.6); }
+  .phase.current i::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); }
+  .loader .hint { margin-top: 18px; font-size: 11.5px; color: var(--subtle); }
+
+  /* result */
+  .result-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+  .result-head h1 { margin: 8px 0 5px; font-size: 27px; font-weight: 600; letter-spacing: .5px; }
+  .result-head p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .result-meta { display: flex; align-items: center; gap: 9px; padding-bottom: 4px; }
+  .ref-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; font-size: 11px; color: #9ef4ff; background: rgba(34,211,238,.07); border: 1px solid rgba(34,211,238,.22); white-space: nowrap; }
+  .world-tabs { display: flex; gap: 12px; margin-bottom: 12px; }
+  .world-tab { flex: 1; display: flex; align-items: center; gap: 10px; padding: 10px 13px; border-radius: 14px; border: 1px solid var(--border); background: rgba(8,14,28,.48); cursor: pointer; text-align: left; font-family: inherit; color: var(--label); transition: all .25s var(--ease); }
+  .world-tab:hover { border-color: rgba(34,211,238,.35); }
+  .world-tab .letter { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 9px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--cyan); border: 1px solid rgba(34,211,238,.3); background: rgba(34,211,238,.08); }
+  .world-tab[data-world="B"] .letter { color: #c4b5fd; border-color: rgba(124,92,255,.4); background: rgba(124,92,255,.12); }
+  .world-tab[data-world="C"] .letter { color: #fde68a; border-color: rgba(251,191,36,.36); background: rgba(251,191,36,.09); }
+  .world-tab b { display: block; font-size: 13px; font-weight: 500; color: #d6e6f8; }
+  .world-tab small { display: block; margin-top: 2px; font-size: 10.5px; color: var(--subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 230px; }
+  .world-tab.active { border-color: rgba(34,211,238,.5); background: linear-gradient(100deg, rgba(34,211,238,.1), rgba(59,130,246,.06)); box-shadow: 0 0 26px rgba(34,211,238,.1); }
+  .world-tab.active b { color: var(--text); }
+
+  .world-card { padding: 17px 22px 12px; }
+  .world-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
+  .world-title { display: flex; align-items: center; gap: 12px; }
+  .world-letter { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border-radius: 12px; font-family: var(--font-mono); font-size: 19px; font-weight: 600; color: var(--cyan); border: 1px solid rgba(34,211,238,.35); background: rgba(34,211,238,.1); box-shadow: 0 0 22px rgba(34,211,238,.12); }
+  .world-title h2 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: .3px; }
+  .world-title p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+  .world-tags { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding-top: 9px; }
+
+  .world-grid { display: grid; grid-template-columns: 1.08fr .96fr 1fr; gap: 22px; padding: 13px 0 2px; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { position: relative; padding-left: 17px; padding-bottom: 9px; }
+  .timeline li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px rgba(34,211,238,.8); }
+  .timeline li::after { content: ""; position: absolute; left: 4.5px; top: 15px; bottom: 0; width: 1px; background: linear-gradient(180deg, rgba(34,211,238,.35), rgba(34,211,238,.05)); }
+  .timeline li:last-child::after { display: none; }
+  .timeline em { display: block; margin-bottom: 2px; font-size: 10px; font-family: var(--font-mono); letter-spacing: .05em; font-style: normal; color: var(--cyan); }
+  .timeline p { margin: 0; font-size: 12px; line-height: 1.55; color: #c2d3e8; }
+  .dot-list { list-style: none; margin: 0 0 10px; padding: 0; font-size: 12px; line-height: 1.55; color: #c2d3e8; }
+  .dot-list li { position: relative; padding-left: 13px; margin-bottom: 5px; }
+  .dot-list li::before { content: ""; position: absolute; left: 1px; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--ok); }
+  .dot-list.cost li::before { background: var(--amber); }
+  .note { border: 1px solid var(--border-soft); border-radius: 11px; padding: 8px 11px; margin-bottom: 7px; background: rgba(8,14,28,.32); }
+  .note:last-child { margin-bottom: 0; }
+  .note .note-label { display: block; font-size: 10px; letter-spacing: .06em; color: var(--label); }
+  .note p { margin: 3px 0 0; font-size: 12px; line-height: 1.5; color: #c2d3e8; }
+  .note.hl { border-color: rgba(34,211,238,.25); background: linear-gradient(100deg, rgba(34,211,238,.08), rgba(59,130,246,.04)); }
+  .reflection { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border-soft); }
+  .reflection span { font-size: 22px; line-height: 1; color: rgba(34,211,238,.55); font-family: Georgia, serif; }
+  .reflection p { margin: 0; font-size: 12.5px; letter-spacing: .02em; color: #cfe1f6; }
+  .result-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; }
+  .disclaimer { margin: 0; font-size: 10.5px; line-height: 1.6; color: var(--subtle); }
+  .result-actions { display: flex; gap: 10px; flex: 0 0 auto; }
+  /* v2: all worlds side by side on one page (no tabs) */
+  .worlds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .world-col {
+    position: relative; overflow: hidden; padding: 15px 17px 13px; border-radius: 18px;
+    border: 1px solid var(--border); background: linear-gradient(180deg, rgba(12,20,38,.8), rgba(8,14,28,.62));
+    box-shadow: 0 18px 46px rgba(2,6,18,.35), inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  .world-col::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: linear-gradient(90deg, rgba(34,211,238,.6), transparent 85%); opacity: .75; }
+  .world-col[data-world="B"]::before { background: linear-gradient(90deg, rgba(124,92,255,.7), transparent 85%); }
+  .world-col[data-world="C"]::before { background: linear-gradient(90deg, rgba(251,191,36,.65), transparent 85%); }
+  .world-col .world-head { display: block; padding-bottom: 9px; border-bottom: 1px solid var(--border-soft); margin-bottom: 9px; }
+  .world-col .world-title { display: flex; align-items: center; gap: 10px; }
+  .world-col .world-letter { width: 35px; height: 35px; flex: 0 0 35px; display: grid; place-items: center; border-radius: 10px; font-family: var(--font-mono); font-size: 15.5px; font-weight: 600; color: var(--cyan); border: 1px solid rgba(34,211,238,.35); background: rgba(34,211,238,.1); box-shadow: 0 0 18px rgba(34,211,238,.12); }
+  .world-col[data-world="B"] .world-letter { color: #c4b5fd; border-color: rgba(124,92,255,.4); background: rgba(124,92,255,.12); }
+  .world-col[data-world="C"] .world-letter { color: #fde68a; border-color: rgba(251,191,36,.36); background: rgba(251,191,36,.09); }
+  .world-col .world-title h2 { margin: 0; font-size: 17.5px; font-weight: 600; letter-spacing: .3px; }
+  .world-col .world-title p { margin: 3px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+  .world-col .world-tags { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 7px; padding-top: 0; }
+  .world-col .world-tags .pill { font-size: 10px; padding: 1px 8px; }
+  .world-col .block-label { margin: 8px 0 5px; font-size: 9.5px; letter-spacing: .08em; }
+  .world-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .world-lists .dot-list { margin: 0 0 5px; font-size: 11px; line-height: 1.5; }
+  .world-lists .dot-list li { margin-bottom: 4px; padding-left: 11px; }
+  .world-col .timeline li { padding-left: 15px; padding-bottom: 6px; }
+  .world-col .timeline p { font-size: 11px; line-height: 1.5; }
+  .world-col .timeline em { font-size: 9.5px; }
+  .world-col .note { padding: 6px 8px; margin-bottom: 5px; border-radius: 9px; }
+  .world-col .note .note-label { font-size: 9.5px; letter-spacing: .04em; }
+  .world-col .note p { margin-top: 2px; font-size: 11px; line-height: 1.45; }
+  .reflection { margin-top: 12px; padding-top: 9px; }
+  /* v4: simplified result cards */
+  .world-col .world-head { padding-bottom: 10px; margin-bottom: 2px; }
+  .mini-timeline { list-style: none; margin: 0 0 10px; padding: 0; }
+  .mini-timeline li { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px dashed rgba(100,150,220,.12); font-size: 12px; line-height: 1.55; color: #c8d9ed; }
+  .mini-timeline li:last-child { border-bottom: 0; }
+  .mini-timeline .when { flex: 0 0 55px; font-family: var(--font-mono); font-size: 10px; color: var(--cyan); white-space: nowrap; }
+  .mini-timeline .what { flex: 1; min-width: 0; }
+  .swaps { margin-bottom: 8px; }
+  .swap { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; }
+  .swap-label { flex: 0 0 auto; font-size: 10px; line-height: 18px; padding: 0 7px; border-radius: 6px; border: 1px solid transparent; white-space: nowrap; }
+  .swap.gain .swap-label { color: #6ee7b7; border-color: rgba(52,211,153,.28); background: rgba(52,211,153,.08); }
+  .swap.cost .swap-label { color: #fbd38d; border-color: rgba(251,191,36,.26); background: rgba(251,191,36,.07); }
+  .swap p { flex: 1; min-width: 0; margin: 0; font-size: 11.5px; line-height: 1.6; color: #c2d3e8; }
+  .uncertainty { margin: 9px 0 0; padding-top: 8px; border-top: 1px solid var(--border-soft); font-size: 11px; line-height: 1.55; color: var(--muted); }
+  .uncertainty span { margin-right: 6px; color: var(--subtle); }
+  /* v3: problem + options merged into one step */
+  .options-block { margin-bottom: 8px; }
+  .options-block .option-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 0; }
+  .options-block .opt-key { width: 28px; height: 28px; flex: 0 0 28px; margin-top: 0; font-size: 12px; border-radius: 8px; }
+  .options-block .input { height: 32px; font-size: 12.5px; }
+  .options-block .opt-name { flex: 0 0 236px; }
+  .options-block .opt-desc { flex: 1; min-width: 0; background: rgba(6,12,24,.45); color: #c7d7ea; }
+  .options-block .remove { padding: 3px 4px; font-size: 16px; }
+  .option-tools { display: flex; gap: 8px; margin-top: 5px; }
+  .option-tools .btn { height: 28px; font-size: 11.5px; padding: 0 10px; border-radius: 8px; }
+  .horizon-advice { display: flex; align-items: center; gap: 11px; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(34,211,238,.24); background: linear-gradient(100deg, rgba(34,211,238,.08), rgba(59,130,246,.04)); margin-bottom: 8px; }
+  .horizon-advice .h-ico { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; display: grid; place-items: center; color: var(--cyan); background: rgba(34,211,238,.1); border: 1px solid rgba(34,211,238,.22); font-size: 15px; }
+  .horizon-advice .h-body { flex: 1; min-width: 0; }
+  .horizon-advice .h-title { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; color: #d9ebff; }
+  .horizon-advice .h-label { font-size: 9.5px; letter-spacing: .12em; color: var(--cyan); opacity: .9; font-weight: 400; }
+  .horizon-advice .h-reason { margin: 3px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+  .horizon-advice .h-edit { border: 0; background: transparent; color: var(--cyan); font-family: inherit; font-size: 11.5px; cursor: pointer; padding: 4px 2px; white-space: nowrap; }
+  .horizon-advice .h-edit:hover { text-decoration: underline; }
+  .view[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <canvas id="stars"></canvas>
+
+  <header class="top">
+    <a class="brand" href="#">
+      <span class="mark">M</span>
+      <span><span class="brand-name">Murphy 工作站</span><span class="brand-sub">MURPHY WORKSTATION</span></span>
+    </a>
+    <div class="top-right">
+      <a class="gear-btn" href="#" title="设置" aria-label="设置">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.5 15a1.7 1.7 0 0 0-1.56-1.03H2.9a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.5 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.5a1.7 1.7 0 0 0 1.03-1.56V2.9a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.5 8.9a1.7 1.7 0 0 0 1.56 1.03h.09a2 2 0 1 0 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>
+      </a>
+      <div class="user-chip"><span class="avatar">工</span><span class="user-name">工作站管理员</span><span class="role-tag">ADMIN</span></div>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="wrap">
+
+      <!-- ======================= 01 输入困境 ======================= -->
+      <section class="view" id="view-input">
+        <div class="steps">
+          <span class="step active"><span class="num">01</span>写下岔路与选项</span><span class="step-line"></span>
+          <span class="step"><span class="num">02</span>看见平行人生</span>
+        </div>
+
+        <div class="hero">
+          <div class="eyebrow">PARALLEL LIFE · CHOICE SIMULATOR</div>
+          <h1>此刻，你站在哪个岔路口？</h1>
+          <p>写下眼前的难题，再摆出你在考虑的选项。AI 会先判断适合看多远，再推演每条路可能的未来。</p>
+        </div>
+
+        <div class="input-grid">
+          <div class="card form-card">
+            <div class="field">
+              <div class="field-head"><label>问题描述</label><span class="req">必填</span><span class="counter">62 / 500</span></div>
+              <textarea class="input" rows="3" style="height:72px">我在现在的公司做了四年，稳定但看不到成长。朋友邀请我去另一座城市一起创业。我该留下，还是出发？</textarea>
+            </div>
+            <div class="field">
+              <div class="field-head"><label>补充背景</label><span class="opt">可选</span></div>
+              <textarea class="input" rows="1" style="height:48px">33 岁，有房贷，孩子两岁。创业项目刚拿到天使轮，朋友很靠谱。</textarea>
+            </div>
+            <div class="field options-block">
+              <div class="field-head"><label>选项</label><span class="req">2–4 个</span><span class="counter">已填 3 个</span></div>
+              <div class="option-row">
+                <span class="opt-key">A</span>
+                <input class="input opt-name" value="留在现在的公司" />
+                <input class="input opt-desc" value="争取内部转岗和晋升，把这条路走深。" />
+                <button class="remove" aria-label="删除选项">×</button>
+              </div>
+              <div class="option-row">
+                <span class="opt-key">B</span>
+                <input class="input opt-name" value="去另一座城市加入创业团队" />
+                <input class="input opt-desc" value="搬过去，全职投入，赌一次大的。" />
+                <button class="remove" aria-label="删除选项">×</button>
+              </div>
+              <div class="option-row">
+                <span class="opt-key">C</span>
+                <input class="input opt-name" value="先不辞职，用半年时间试试水" />
+                <input class="input opt-desc" value="周末参与项目，先做兼职顾问。" />
+                <button class="remove" aria-label="删除选项">×</button>
+              </div>
+              <div class="option-tools">
+                <button class="btn ghost sm">＋ 添加一个选项</button>
+                <button class="btn ghost sm">✦ 让 AI 帮我补一个选项</button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-head"><label>关注领域</label></div>
+              <div class="chips">
+                <span class="chip active">事业</span><span class="chip">学业</span><span class="chip">关系</span><span class="chip">生活</span><span class="chip">财务</span><span class="chip">健康</span><span class="chip">其他</span>
+              </div>
+            </div>
+
+            <div class="horizon-advice">
+              <span class="h-ico">✦</span>
+              <div class="h-body">
+                <div class="h-title"><span class="h-label">AI 建议的推演窗口</span><span class="pill cyan" id="adviceHorizon">1 年</span></div>
+                <p class="h-reason" id="adviceReason">这是一次职业方向的选择：一年内就会看到第一批结果，先看一年，比一下子推到三五年更有参考价值。</p>
+              </div>
+              <button class="h-edit">换个窗口</button>
+            </div>
+
+            <div class="profile-ctx">
+              <span class="pc-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="9" r="3.2"/><path d="M5.5 20c0-3.1 2.8-5 6.5-5s6.5 1.9 6.5 5"/></svg>
+              </span>
+              <div class="pc-text">
+                <b>参考我的档案<span>可选</span></b>
+                <small>已设置：我的档案 · 我的简历.pdf　<a href="./profile.html">修改 →</a></small>
+              </div>
+              <span class="switch on" role="switch" aria-checked="true" aria-label="参考我的档案"></span>
+            </div>
+
+            <div class="form-foot">
+              <span class="muted-note">不设置档案也能生成 · AI 会先判断适合看多远</span>
+              <button class="btn primary lg" data-go="loading">生成平行人生 →</button>
+            </div>
+          </div>
+
+          <aside class="aside">
+            <div class="card aside-card">
+              <div class="aside-eyebrow">HOW IT WORKS</div>
+              <h3>它会怎样推演？</h3>
+              <ol class="how">
+                <li><span>01</span><div><b>理解你的处境</b><p>读你写下的问题、背景，以及可选的个人档案。</p></div></li>
+                <li><span>02</span><div><b>分岔推演</b><p>先判断适合看多远，再为每个选项推演一条独立的未来时间线。</p></div></li>
+                <li><span>03</span><div><b>看见代价</b><p>每条路都有收获与付出，也有它的不确定性。</p></div></li>
+              </ol>
+            </div>
+            <div class="quote-card">“不是预测未来，而是把几种可能摊开给你看。”<span>— 平行人生选择器</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ======================= 加载中 ======================= -->
+      <section class="view loader" id="view-loading" hidden>
+        <div class="steps">
+          <span class="step done"><span class="num">01</span>写下岔路与选项</span><span class="step-line"></span>
+          <span class="step active"><span class="num">02</span>看见平行人生</span>
+        </div>
+        <div class="loading-box">
+          <div class="orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core">✦</span></div>
+          <div class="eyebrow">DIVINING FUTURES</div>
+          <h1>正在分岔时间线…</h1>
+          <p class="sub" id="loadingSub">你在 3 年后的三个平行世界，正在慢慢显形。</p>
+          <div class="phases">
+            <div class="phase done"><i>✓</i><span>已理解你的处境</span></div>
+            <div class="phase current"><i></i><span>正在推演 A / B / C 三条路</span></div>
+            <div class="phase"><i></i><span id="loadingPhase">正在描摹 3 年后的生活</span></div>
+          </div>
+          <p class="hint">通常需要 20–40 秒。你可以先离开，完成后会在「我的推演」里找到它。</p>
+        </div>
+      </section>
+
+      <!-- ======================= 结果 ======================= -->
+      <section class="view" id="view-result" hidden>
+        <div class="steps">
+          <span class="step done"><span class="num">01</span>写下岔路与选项</span><span class="step-line"></span>
+          <span class="step active"><span class="num">02</span>看见平行人生</span>
+        </div>
+
+        <div class="result-head">
+          <div>
+            <div class="eyebrow" id="resultEyebrow">RESULT · 3 PARALLEL LIVES · 3 年后</div>
+            <h1>你的 3 条平行时间线</h1>
+            <p>同样的你，走向了三种不同的未来。没有哪条更好，只有不同的代价与风景。</p>
+          </div>
+          <div class="result-meta">
+            <span class="ref-chip">◎ 已参考我的档案</span>
+            <button class="btn sm">↻ 换一批推演</button>
+          </div>
+        </div>
+
+        <!-- 所有选项的结果并排展示，方便一眼比较 -->
+        <div class="worlds" id="worlds"></div>
+
+        <div class="reflection"><span>“</span><p>如果没有人知道你的选择，你会选哪一条？</p><span>”</span></div>
+
+        <div class="result-foot">
+          <p class="disclaimer">以上为 AI 生成的假设性推演，不是对未来的预测，也不构成专业建议。</p>
+          <div class="result-actions">
+            <button class="btn">＋ 新建推演</button>
+            <button class="btn primary">记下我的倾向</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="./console-theme.js"></script>
+<script>
+  var VIEWS = ['input', 'loading', 'result'];
+
+  function showView(name) {
+    if (VIEWS.indexOf(name) < 0) name = 'input';
+    VIEWS.forEach(function (v) {
+      var el = document.getElementById('view-' + v);
+      if (el) el.hidden = v !== name;
+    });
+    var pg = document.querySelector('.page');
+    if (pg) pg.scrollTop = 0;
+  }
+
+  function go(name) {
+    if (location.hash !== '#' + name) location.hash = name;
+    else showView(name);
+  }
+
+  document.querySelectorAll('[data-go]').forEach(function (btn) {
+    btn.addEventListener('click', function () { go(btn.getAttribute('data-go')); });
+  });
+
+  window.addEventListener('hashchange', function () {
+    showView(location.hash.replace('#', ''));
+  });
+
+  /* 推演尺度由 AI 按场景分析决定；本示例（职业方向）推荐 1 年。
+     ?h=3 或 ?h=5 可预览其它尺度（仅设计稿用） */
+  var HORIZON = 1;
+  var hm = /[?&]h=(1|3|5)/.exec(location.search);
+  if (hm) HORIZON = Number(hm[1]);
+
+  /* --- result world data --- */
+  var WORLDS = {
+    A: {
+      title: '沉稳航线',
+      tagline: '留在这里，把熟悉的路走得再深一点。',
+      tags: ['稳定', '可预期', '慢热'],
+      timeline: [
+        ['3 个月后', '你主动接下新项目，开始带小组；忙，但心是定的。'],
+        ['1 年后', '晋升评审通过，你成了团队里最懂旧系统的人。'],
+        ['3 年后', '生活稳了下来，某个深夜也会想起另一座城市。']
+      ],
+      gains: ['可预期的收入与节奏', '更深的专业护城河', '熟悉的人际网络'],
+      costs: ['成长曲线逐渐变平', '对外部机会越来越迟钝', '偶尔冒出的「如果当初」'],
+      uncertainty: '公司业务调整，或内部转岗机会比想象中少。',
+      suits: '如果你眼下更看重稳定，也愿意承担慢下来的代价。',
+      experiment: '约一次和上级的 1:1，问清转岗与晋升条件。'
+    },
+    B: {
+      title: '远行航线',
+      tagline: '去另一座城市，走进一场未知的创业。',
+      tags: ['高成长', '高不确定', '节奏快'],
+      timeline: [
+        ['3 个月后', '你搬进新城市的小公寓，身兼数职；累，但热血。'],
+        ['1 年后', '产品找到第一批真实用户，团队开始为融资奔波。'],
+        ['3 年后', '公司活了下来，你成了能独当一面的人。']
+      ],
+      gains: ['成长速度快到陌生', '重新认识自己的上限', '一群并肩过的伙伴'],
+      costs: ['收入与稳定感归零', '陪伴家人的时间变少', '失败后要重新开始'],
+      uncertainty: '创业项目能否跨过下一个冬天，谁也无法预知。',
+      suits: '如果你愿意用一段安稳，换一次快速成长和翻盘机会。',
+      experiment: '先飞去那座城市住三天，参加一次真实的例会。'
+    },
+    C: {
+      title: '渡桥航线',
+      tagline: '留在原地，先用半年试试水的深浅。',
+      tags: ['折中', '低风险试水', '延后决断'],
+      timeline: [
+        ['3 个月后', '白天上班，晚上和周末做兼职；时间被切得很碎。'],
+        ['1 年后', '摸清了合伙人靠不靠谱，也攒下半年的底气。'],
+        ['3 年后', '在两个身份间站稳脚跟，或终于选了边。']
+      ],
+      gains: ['不用马上押上全部', '真实地了解创业团队', '多一条可以走的路'],
+      costs: ['时间被撕成两半', '两头都很难全力以赴', '决策会被推迟'],
+      uncertainty: '项目进展和现公司状态，可能同时催你做决定。',
+      suits: '如果你不想立刻放弃稳定，也愿意多争一点信息。',
+      experiment: '和团队约定 4 周兼职试点，写清投入与回报。'
+    }
+  };
+
+  /* 1 年 / 5 年的示例时间线（3 年用上面的原数据）；真实产品由大模型按用户所选尺度生成 */
+  var EXTRA_TIMELINES = {
+    A: {
+      1: [
+        ['1 个月后', '你约了上级做一次坦诚的 1:1，把想做的事说清楚。'],
+        ['3 个月后', '你接手了一个能见度更高的项目，开始被更多人看见。'],
+        ['1 年后', '你在原团队里升了一级，也确认了自己还想继续走这条路。']
+      ],
+      5: [
+        ['3 个月后', '你主动接下新项目，开始带小组；忙，但心是定的。'],
+        ['1 年后', '晋升评审通过，你成了团队里最懂旧系统的人。'],
+        ['3 年后', '你升到中层，带起了一支稳定的团队。'],
+        ['5 年后', '你成了公司里难以替代的人；某个深夜，也会想起另一座城市。']
+      ]
+    },
+    B: {
+      1: [
+        ['1 个月后', '你辞了职，拖着行李箱走进新城市，一切从头开始。'],
+        ['3 个月后', '产品上线第一版，你开始第一次面对真实用户。'],
+        ['1 年后', '项目跑出了第一批数据，你瘦了，也结实了。']
+      ],
+      5: [
+        ['3 个月后', '你搬进新城市的小公寓，身兼数职；累，但热血。'],
+        ['1 年后', '产品找到第一批真实用户，团队开始为融资奔波。'],
+        ['3 年后', '公司活了下来，你成了能独当一面的人。'],
+        ['5 年后', '公司站稳了脚跟；你回头看，那趟列车已经开出很远。']
+      ]
+    },
+    C: {
+      1: [
+        ['1 个月后', '你和团队约好每周两个晚上，先做一个小模块试试。'],
+        ['3 个月后', '你发现兼顾两边比想象中难，但第一版原型跑通了。'],
+        ['1 年后', '摸清了合伙人靠不靠谱，也攒下了可以选择的底气。']
+      ],
+      5: [
+        ['3 个月后', '白天上班，晚上和周末做兼职；时间被切得很碎。'],
+        ['1 年后', '摸清了合伙人靠不靠谱，也攒下半年的底气。'],
+        ['3 年后', '在两个身份间站稳脚跟，或终于选了边。'],
+        ['5 年后', '你带着这段经历走到了一个更笃定的位置，不再左右为难。']
+      ]
+    }
+  };
+  Object.keys(WORLDS).forEach(function (k) {
+    WORLDS[k].timelines = { 3: WORLDS[k].timeline };
+    WORLDS[k].timelines[1] = EXTRA_TIMELINES[k][1];
+    WORLDS[k].timelines[5] = EXTRA_TIMELINES[k][5];
+  });
+
+  /* 所有选项结果并排放在同一页 */
+  function renderWorlds() {
+    var order = ['A', 'B', 'C'];
+    document.getElementById('worlds').innerHTML = order.map(function (key) {
+      var w = WORLDS[key];
+      var tl = w.timelines[HORIZON] || w.timelines[3];
+      return '<article class="world-col" data-world="' + key + '">' +
+        '<div class="world-head">' +
+          '<div class="world-title"><span class="world-letter">' + key + '</span>' +
+            '<div><h2>' + w.title + '</h2><p>' + w.tagline + '</p></div></div>' +
+        '</div>' +
+        '<ul class="mini-timeline">' +
+          tl.map(function (it) { return '<li><span class="when">' + it[0] + '</span><span class="what">' + it[1] + '</span></li>'; }).join('') +
+        '</ul>' +
+        '<div class="swaps">' +
+          '<div class="swap gain"><span class="swap-label">得到</span><p>' + w.gains.join(' · ') + '</p></div>' +
+          '<div class="swap cost"><span class="swap-label">代价</span><p>' + w.costs.join(' · ') + '</p></div>' +
+        '</div>' +
+        '<p class="uncertainty"><span>不确定</span>' + w.uncertainty + '</p>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* 让页面文案与当前推演尺度一致（1 / 3 / 5 年） */
+  var loadingSub = document.getElementById('loadingSub');
+  if (loadingSub) loadingSub.textContent = '你在 ' + HORIZON + ' 年后的三个平行世界，正在慢慢显形。';
+  var loadingPhase = document.getElementById('loadingPhase');
+  if (loadingPhase) loadingPhase.textContent = '正在描摹 ' + HORIZON + ' 年后的生活';
+  var resultEyebrow = document.getElementById('resultEyebrow');
+  if (resultEyebrow) resultEyebrow.textContent = '推演结果 · ' + HORIZON + ' 年窗口';
+  var adviceHorizon = document.getElementById('adviceHorizon');
+  if (adviceHorizon) adviceHorizon.textContent = HORIZON + ' 年';
+  var adviceReason = document.getElementById('adviceReason');
+  if (adviceReason) {
+    var advice = {
+      1: '这是一次职业方向的选择：一年内就会看到第一批结果，先看一年，比一下子推到三五年更有参考价值。',
+      3: '如果你想看更长期的变化，可以看三年；时间越长，不确定也越多。',
+      5: '五年是很远的窗口，只适合真正长期的方向；看太久，推演会更不确定。'
+    };
+    adviceReason.textContent = advice[HORIZON] || advice[1];
+  }
+  document.querySelectorAll('[data-h]').forEach(function (ch) {
+    ch.classList.toggle('active', Number(ch.getAttribute('data-h')) === HORIZON);
+  });
+
+  renderWorlds();
+  showView(location.hash.replace('#', '') || 'input');
+</script>
+</body>
+</html>

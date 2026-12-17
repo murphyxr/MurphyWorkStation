@@ -27,6 +27,24 @@ public final class ErrorCode {
     public static final String FORBIDDEN = "FORBIDDEN";
     /** 服务器内部错误 */
     public static final String INTERNAL_ERROR = "INTERNAL_ERROR";
+    /** 管理端：邀请码 code 重复 */
+    public static final String INVITE_CODE_EXISTS = "INVITE_CODE_EXISTS";
+    /** 管理端：邀请码不存在（状态切换/删除） */
+    public static final String INVITE_CODE_NOT_FOUND = "INVITE_CODE_NOT_FOUND";
+    /** 平行人生：推演不存在或不可见 */
+    public static final String LIFE_NOT_FOUND = "LIFE_NOT_FOUND";
+    /** 平行人生：超过每日生成配额 */
+    public static final String LIFE_DAILY_LIMIT = "LIFE_DAILY_LIMIT";
+    /** 大模型：无启用 provider */
+    public static final String LLM_NOT_CONFIGURED = "LLM_NOT_CONFIGURED";
+    /** 大模型：所有 provider 调用失败/超时 */
+    public static final String LLM_UPSTREAM_ERROR = "LLM_UPSTREAM_ERROR";
+    /** 大模型：两次输出校验均失败 */
+    public static final String LLM_RESPONSE_INVALID = "LLM_RESPONSE_INVALID";
+    /** 补充材料：格式/解析/大小不合规 */
+    public static final String ATTACHMENT_INVALID = "ATTACHMENT_INVALID";
+    /** 管理端：大模型配置不存在 */
+    public static final String LLM_PROVIDER_NOT_FOUND = "LLM_PROVIDER_NOT_FOUND";
 
     private ErrorCode() {
     }

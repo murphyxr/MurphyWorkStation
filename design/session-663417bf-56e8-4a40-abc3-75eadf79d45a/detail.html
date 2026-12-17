@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>路线详情</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f5f5f7;
+  --surface-warm: #fbfbfd;
+  --fg: #1d1d1f;
+  --fg-2: #424245;
+  --muted: #6e6e73;
+  --meta: #86868b;
+  --border: #d2d2d7;
+  --border-soft: #e8e8ed;
+  --accent: #0071e3;
+  --accent-on: #ffffff;
+  --accent-hover: #0077ed;
+  --accent-active: #0066cc;
+  --success: #16a34a;
+  --warn: #eab308;
+  --danger: #dc2626;
+  --font-display: "SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 17px;
+  --text-lg: 21px;
+  --text-xl: 28px;
+  --text-2xl: 40px;
+  --text-3xl: 56px;
+  --text-4xl: 80px;
+  --leading-body: 1.47;
+  --leading-tight: 1.05;
+  --tracking-display: -0.015em;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --section-y-desktop: 100px;
+  --section-y-tablet: 64px;
+  --section-y-phone: 40px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 980px;
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 12px 32px rgba(0, 0, 0, 0.08);
+  --focus-ring: 0 0 0 4px color-mix(in oklab, var(--accent), transparent 65%);
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --ease-standard: cubic-bezier(0.28, 0, 0.22, 1);
+  --container-max: 1024px;
+  --container-gutter-desktop: 22px;
+  --container-gutter-tablet: 18px;
+  --container-gutter-phone: 16px;
+
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --nav-bg: rgba(255, 255, 255, 0.76);
+  --hero-bg: #eef5fd;
+  --hero-fg: #1d1d1f;
+  --hero-muted: #5a6b7d;
+  --hero-border: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-warm: #111113;
+  --fg: #f5f5f7;
+  --fg-2: #d1d1d6;
+  --muted: #a1a1a6;
+  --meta: #8e8e93;
+  --border: #3a3a3c;
+  --border-soft: #2c2c2e;
+  --accent: #2997ff;
+  --accent-on: #000000;
+  --accent-hover: #4aa8ff;
+  --accent-active: #0071e3;
+  --success: #30d158;
+  --warn: #ffd60a;
+  --danger: #ff453a;
+  --elev-raised: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --focus-ring: 0 0 0 4px color-mix(in oklab, var(--accent), transparent 60%);
+  --nav-bg: rgba(0, 0, 0, 0.68);
+  --hero-bg: #0f1a2a;
+  --hero-fg: #f5f5f7;
+  --hero-muted: #a3b3c6;
+  --hero-border: rgba(255, 255, 255, 0.16);
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  font-size: var(--text-base); line-height: var(--leading-body); letter-spacing: -0.022em;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--motion-base) var(--ease-standard), color var(--motion-base) var(--ease-standard);
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); color: var(--fg); }
+p { margin: 0; }
+.container { max-width: var(--container-max); margin-inline: auto; padding-inline: var(--container-gutter-desktop); }
+
+.nav {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border-soft);
+  transition: background-color var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard);
+}
+.nav-inner { max-width: var(--container-max); margin-inline: auto; padding-inline: var(--container-gutter-desktop); height: 44px; display: flex; align-items: center; gap: 12px; }
+.nav-brand { font-family: var(--font-display); font-size: var(--text-sm); font-weight: 600; letter-spacing: -0.011em; color: var(--fg); }
+.nav-sep { width: 1px; height: 14px; background: var(--border); }
+.nav-context { font-size: var(--text-sm); color: var(--muted); }
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.icon-btn { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--fg-2); transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
+.icon-btn:hover { background: var(--surface); color: var(--fg); }
+.icon-btn:active { transform: scale(0.96); }
+.icon-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.avatar { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; color: var(--fg-2); background: var(--surface); border: 1px solid var(--border-soft); }
+
+.hero { background: var(--hero-bg); color: var(--hero-fg); }
+.hero .container { padding-top: 40px; padding-bottom: 32px; }
+.hero-eyebrow { margin: 0 0 12px; font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.08em; color: var(--hero-muted); }
+.hero h1 { color: var(--hero-fg); font-size: var(--text-3xl); font-weight: 600; line-height: var(--leading-tight); letter-spacing: var(--tracking-display); }
+.hero-question { margin: 12px 0 0; font-size: var(--text-lg); line-height: 1.38; color: var(--hero-muted); letter-spacing: -0.011em; }
+.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 14px; font-size: var(--text-xs); color: var(--hero-muted); }
+.hero-meta span { display: inline-flex; align-items: center; gap: 18px; }
+.hero-meta span + span::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--hero-muted); display: inline-block; }
+
+.detail { background: var(--surface); padding: 28px 0 24px; transition: background-color var(--motion-base) var(--ease-standard); }
+.detail-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: stretch; }
+.panel { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 22px 16px; transition: background-color var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard); }
+.panel h2 { font-size: var(--text-lg); font-weight: 600; line-height: 1.3; letter-spacing: -0.011em; margin-bottom: 10px; }
+.panel h3 { font-size: var(--text-sm); font-weight: 600; color: var(--muted); margin-bottom: 7px; }
+
+.detail-timeline { list-style: none; margin: 0; padding: 0; }
+.detail-timeline li { display: flex; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border-soft); }
+.detail-timeline li:last-child { border-bottom: 0; padding-bottom: 2px; }
+.detail-timeline .when { flex: 0 0 62px; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.detail-timeline p { font-size: var(--text-base); line-height: 1.5; color: var(--fg); }
+
+.side-col { display: flex; flex-direction: column; gap: 16px; }
+.side-col .panel { flex: 1; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.list li { position: relative; padding-left: 14px; font-size: 15px; line-height: 1.5; color: var(--fg-2); }
+.list li::before { content: ""; position: absolute; left: 1px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--meta); }
+
+.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.note { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 15px 20px 16px; transition: background-color var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard); }
+.note span { display: block; font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
+.note p { margin-top: 5px; font-size: 15px; line-height: 1.5; color: var(--fg-2); }
+
+.sources { margin-top: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 15px 22px 16px; transition: background-color var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard); }
+.sources-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.sources-head h2 { font-size: var(--text-sm); font-weight: 600; color: var(--muted); }
+.sources-citation { font-size: var(--text-xs); color: var(--muted); }
+.cite { display: inline-block; margin-left: 5px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; color: var(--fg-2); font-size: 10px; font-weight: 500; line-height: 1.4; letter-spacing: 0.02em; }
+.source-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; }
+.source-item { display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding-top: 8px; border-top: 1px solid var(--border-soft); }
+.source-id { flex: 0 0 auto; padding-top: 1px; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+.source-main { min-width: 0; }
+.source-link { display: block; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--accent); text-decoration: none; }
+.source-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.source-link:focus-visible { outline: none; border-radius: 4px; box-shadow: var(--focus-ring); }
+.source-meta { margin-top: 3px; font-size: 11px; line-height: 1.4; color: var(--muted); }
+
+.detail-actions { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 18px; }
+.btn-pill {
+  display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; border-radius: var(--radius-pill);
+  background: var(--accent); color: var(--accent-on); font-family: var(--font-body); font-size: var(--text-sm);
+  font-weight: 600; line-height: 1.2; letter-spacing: -0.011em; white-space: nowrap;
+  transition: background-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+}
+.btn-pill:hover { background: var(--accent-hover); }
+.btn-pill:active { background: var(--accent-active); transform: scale(0.98); }
+.btn-pill:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.btn-pill[disabled] { cursor: default; opacity: 0.72; transform: none; }
+.btn-quiet {
+  display: inline-flex; align-items: center; justify-content: center; padding: 12px 22px; border-radius: var(--radius-pill);
+  border: 1px solid var(--border); background: transparent; color: var(--fg); font-family: var(--font-body);
+  font-size: var(--text-sm); font-weight: 500; line-height: 1.2; white-space: nowrap;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
+}
+.btn-quiet:hover { background: var(--surface); }
+.btn-quiet:active { transform: scale(0.98); }
+.btn-quiet:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.disclaimer { margin: 14px 0 0; text-align: center; font-size: var(--text-xs); line-height: 1.5; color: var(--meta); }
+
+@media (max-width: 960px) {
+  .hero h1 { font-size: var(--text-2xl); }
+  .detail-grid { grid-template-columns: 1fr; }
+  .notes { grid-template-columns: 1fr; }
+  .source-list { grid-template-columns: 1fr; }
+  .detail-actions { flex-wrap: wrap; }
+}
+
+@media (max-width: 600px) {
+  .nav-inner { height: 52px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .hero .container { padding-top: 28px; padding-bottom: 24px; }
+  .hero h1 { font-size: 32px; line-height: 1.12; }
+  .hero-question { margin-top: 8px; font-size: 17px; }
+  .hero-meta { gap: 8px 14px; }
+  .hero-meta span { gap: 14px; }
+  .detail { padding: 18px 0 20px; }
+  .detail-grid { gap: 12px; }
+  .panel { padding: 16px 18px 14px; }
+  .detail-timeline li { gap: 12px; padding: 9px 0; }
+  .detail-timeline .when { flex-basis: 52px; }
+  .detail-timeline p { font-size: 15px; }
+  .notes { gap: 12px; margin-top: 12px; }
+  .note { padding: 13px 16px 14px; }
+  .sources { margin-top: 12px; padding: 13px 16px 14px; }
+  .source-item { padding-top: 10px; }
+  .source-link { padding: 6px 0; font-size: 14px; }
+  .detail-actions { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 16px; }
+  .detail-actions .btn-quiet, .detail-actions .btn-pill { width: 100%; min-height: 48px; }
+  .disclaimer { margin-top: 12px; }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">Murphy 工作站</span>
+    <span class="nav-sep" aria-hidden="true"></span>
+    <span class="nav-context">平行人生选择器</span>
+    <div class="nav-right">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深色外观"></button>
+      <span class="avatar" aria-hidden="true">工</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <p class="hero-eyebrow" id="heroEyebrow">路线 A</p>
+      <h1 id="heroName">沉稳航线</h1>
+      <p class="hero-question" id="heroTagline">留下，把熟悉的路走得再深一点。</p>
+      <div class="hero-meta"><span>推演 1 年</span><span>已附 1 份材料</span><span>联网检索 3 个来源</span></div>
+    </div>
+  </section>
+
+  <section class="detail">
+    <div class="container">
+      <div class="detail-grid">
+        <div class="panel">
+          <h2>时间线</h2>
+          <ol class="detail-timeline" id="timeline"></ol>
+        </div>
+        <div class="side-col">
+          <div class="panel">
+            <h3>你会得到</h3>
+            <ul class="list" id="gains"></ul>
+          </div>
+          <div class="panel">
+            <h3>你会付出</h3>
+            <ul class="list" id="costs"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note"><span>最大不确定</span><p id="uncertainty"></p></div>
+        <div class="note"><span>适合你，如果</span><p id="suitsIf"></p></div>
+        <div class="note"><span>7 天小实验</span><p id="experiment"></p></div>
+      </div>
+
+      <section class="sources" aria-labelledby="sourcesTitle">
+        <div class="sources-head">
+          <h2 id="sourcesTitle">参考来源</h2>
+          <span class="sources-citation">本路线引用<span class="cite">S1</span><span class="cite">S2</span></span>
+        </div>
+        <ol class="source-list">
+          <li class="source-item">
+            <span class="source-id">S1</span>
+            <div class="source-main">
+              <a class="source-link" href="https://example.com/reports/employment-2026" target="_blank" rel="noopener noreferrer">2026 年中国就业市场趋势报告</a>
+              <p class="source-meta">公开研究报告 · 2026-06-01</p>
+            </div>
+          </li>
+          <li class="source-item">
+            <span class="source-id">S2</span>
+            <div class="source-main">
+              <a class="source-link" href="https://example.com/reports/ai-jobs-2026" target="_blank" rel="noopener noreferrer">人工智能对初级岗位的影响</a>
+              <p class="source-meta">行业观察 · 2026-05-18</p>
+            </div>
+          </li>
+          <li class="source-item">
+            <span class="source-id">S3</span>
+            <div class="source-main">
+              <a class="source-link" href="https://example.com/policies/startup-east-china-2026" target="_blank" rel="noopener noreferrer">华东地区创业扶持政策汇总</a>
+              <p class="source-meta">政策公开资料 · 2026-03-10</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <div class="detail-actions">
+        <button class="btn-quiet" id="backBtn" type="button">返回三条路线</button>
+        <button class="btn-pill" id="saveBtn" type="button">记下这个倾向</button>
+      </div>
+
+      <p class="disclaimer">以上为 AI 生成的假设性推演，并非预测。</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  var details = {
+    A: {
+      code: '路线 A',
+      name: '沉稳航线',
+      tagline: '留下，把熟悉的路走得再深一点。',
+      timeline: [
+        { when: '1 个月后', what: '约上级做一次坦诚的 1:1，把想做的事说清楚。' },
+        { when: '3 个月后', what: '接手一个能见度更高的项目，开始被更多人看见。' },
+        { when: '1 年后', what: '在原团队里升了一级，也确认了自己还想继续走这条路。' }
+      ],
+      gains: ['可预期的收入与节奏', '更深的专业护城河', '熟悉的人际网络'],
+      costs: ['成长曲线逐渐变平', '对外部机会越来越迟钝', '偶尔冒出的“如果当初”'],
+      uncertainty: '公司业务调整，或内部转岗机会比想象中少。',
+      suitsIf: '如果你眼下更看重稳定，也愿意承担慢下来的代价。',
+      experiment: '约一次和上级的 1:1，问清转岗与晋升条件。'
+    },
+    B: {
+      code: '路线 B',
+      name: '远行航线',
+      tagline: '出发，去赌一个更大的未来。',
+      timeline: [
+        { when: '1 个月后', what: '你辞了职，拖着行李箱走进新城市，一切从头开始。' },
+        { when: '3 个月后', what: '产品上线第一版，你开始第一次面对真实用户。' },
+        { when: '1 年后', what: '项目跑出了第一批数据，你瘦了，也结实了。' }
+      ],
+      gains: ['成长速度快到陌生', '重新认识自己的上限', '一群并肩过的伙伴'],
+      costs: ['收入与稳定感归零', '陪伴家人的时间变少', '失败后要重新开始'],
+      uncertainty: '创业项目能否跨过下一个冬天，谁也无法预知。',
+      suitsIf: '如果你愿意用一段安稳，换一次快速成长和翻盘机会。',
+      experiment: '先飞去那座城市住三天，参加一次真实的例会。'
+    },
+    C: {
+      code: '路线 C',
+      name: '渡桥航线',
+      tagline: '先不辞职，用半年试试水。',
+      timeline: [
+        { when: '1 个月后', what: '你和团队约好每周两个晚上，先做一个小模块试试。' },
+        { when: '3 个月后', what: '你发现兼顾两边比想象中难，但第一版原型跑通了。' },
+        { when: '1 年后', what: '你摸清了合伙人靠不靠谱，也攒下了可以选择的底气。' }
+      ],
+      gains: ['不用马上押上全部', '真实地了解创业团队', '多一条可以走的路'],
+      costs: ['时间被撕成两半', '两头都很难全力以赴', '决策会被推迟'],
+      uncertainty: '项目进展和现公司状态，可能同时催你做决定。',
+      suitsIf: '如果你不想立刻放弃稳定，也愿意多争一点信息。',
+      experiment: '和团队约定 4 周兼职试点，写清投入与回报。'
+    }
+  };
+
+  var query = /[?&]route=([ABC])/.exec(location.search);
+  var detail = details[query ? query[1] : 'A'] || details.A;
+  var state = { theme: 'light', saved: false };
+
+  var iconMoon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2z"/></svg>';
+  var iconSun = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></svg>';
+
+  var themeToggle = document.getElementById('themeToggle');
+  var saveBtn = document.getElementById('saveBtn');
+  var backBtn = document.getElementById('backBtn');
+
+  function fillText(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function renderDetail() {
+    fillText('heroEyebrow', detail.code);
+    fillText('heroName', detail.name);
+    fillText('heroTagline', detail.tagline);
+    document.getElementById('timeline').innerHTML = detail.timeline.map(function (m) {
+      return '<li><span class="when">' + m.when + '</span><p>' + m.what + '</p></li>';
+    }).join('');
+    document.getElementById('gains').innerHTML = detail.gains.map(function (g) { return '<li>' + g + '</li>'; }).join('');
+    document.getElementById('costs').innerHTML = detail.costs.map(function (g) { return '<li>' + g + '</li>'; }).join('');
+    fillText('uncertainty', detail.uncertainty);
+    fillText('suitsIf', detail.suitsIf);
+    fillText('experiment', detail.experiment);
+    saveBtn.textContent = state.saved ? '已记下' : '记下这个倾向';
+    saveBtn.disabled = !!state.saved;
+  }
+
+  function renderTheme() {
+    document.documentElement.dataset.theme = state.theme;
+    themeToggle.innerHTML = state.theme === 'dark' ? iconSun : iconMoon;
+    themeToggle.setAttribute('aria-label', state.theme === 'dark' ? '切换到浅色外观' : '切换到深色外观');
+  }
+
+  themeToggle.addEventListener('click', function () {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    renderTheme();
+  });
+
+  saveBtn.addEventListener('click', function () {
+    if (state.saved) return;
+    state.saved = true;
+    renderDetail();
+  });
+
+  backBtn.addEventListener('click', function () {
+    window.location.href = 'result.html';
+  });
+
+  renderTheme();
+  renderDetail();
+</script>
+</body>
+</html>
